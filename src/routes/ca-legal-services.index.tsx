@@ -40,7 +40,7 @@ function CaLegalServicesPage() {
       <section className="relative overflow-hidden bg-bg-light py-14 sm:py-20 dark:bg-background">
         <div className="absolute top-0 right-0 h-96 w-96 rounded-full bg-gold/8 blur-[120px]" />
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="text-center">
+          <Reveal animate={false} className="text-center">
             <p className="flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               <Link to="/" className="hover:text-navy dark:text-white">
                 Home
@@ -59,7 +59,7 @@ function CaLegalServicesPage() {
             </p>
           </Reveal>
 
-          <Reveal delay={80} className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+          <Reveal animate={false} delay={80} className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
             {SERVICE_DIVISIONS.map(({ division }) => {
               const count = allServices.filter((s) => s.division === division).length;
               return (
@@ -84,7 +84,7 @@ function CaLegalServicesPage() {
             const services = allServices.filter((s) => s.division === division);
             const isLegal = division === "Legal Services";
             return (
-              <Reveal key={division} delay={di * 80}>
+              <Reveal animate={false} key={division} delay={di * 80}>
                 <div
                   id={divisionId(division)}
                   className={`scroll-mt-24 rounded-3xl border p-6 sm:p-10 ${
@@ -101,7 +101,6 @@ function CaLegalServicesPage() {
                       }
                       width={isLegal ? 1438 : 1024}
                       height={isLegal ? 1094 : 1024}
-                      loading="lazy"
                       className={`mx-auto aspect-[4/3] w-full max-w-xl rounded-2xl object-cover shadow-[var(--shadow-card)] ${
                         isLegal ? "lg:order-2" : ""
                       }`}
@@ -133,7 +132,7 @@ function CaLegalServicesPage() {
 
                   <div className="mt-8 border-t border-border/70">
                     {services.map((s, i) => (
-                      <Reveal key={s.slug} delay={i * 40}>
+                      <Reveal animate={false} key={s.slug} delay={i * 40}>
                         <Link
                           to="/ca-legal-services/$slug"
                           params={{ slug: s.slug }}
@@ -171,7 +170,7 @@ function CaLegalServicesPage() {
       {/* CTA / Enquiry */}
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20 lg:px-8">
         <div className="grid gap-8 rounded-2xl border border-gold/25 panel-light p-8 sm:p-12 lg:grid-cols-[1fr_480px] lg:items-stretch">
-          <Reveal className="flex h-full flex-col">
+          <Reveal animate={false} className="flex h-full flex-col">
             <p className="eyebrow">{t("cta.eyebrow")}</p>
             <h3 className="mt-2 text-2xl font-extrabold text-navy sm:text-3xl dark:text-white">
               {t("cta.title")} <span className="gold-text">{t("cta.gold")}</span>
@@ -212,7 +211,7 @@ function CaLegalServicesPage() {
               </a>
             </div>
           </Reveal>
-          <Reveal delay={100} className="h-full">
+          <Reveal animate={false} delay={100} className="h-full">
             <ServiceEnquiryForm
               roomy
             />
