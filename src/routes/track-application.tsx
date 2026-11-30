@@ -7,7 +7,6 @@ import { useTrackText } from "@/lib/site-content";
 import { CRM_APP, CRM_LIVE } from "@/lib/crm";
 import { normalizePhone } from "@/lib/lead-dedupe";
 import { confirmIdCode, IdRecoveryError, requestIdCode, type IdKind, type Via } from "@/lib/gcs-id-recovery";
-import { leaveHandoff } from "@/lib/track-handoff";
 
 export const Route = createFileRoute("/track-application")({
   head: () => ({
@@ -104,60 +103,37 @@ const PARTNER_ID = /^[A-Z0-9-]{4,24}$/;
 
 function PartnerForm() {
   const uid = useId();
-  const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
-  const [errors, setErrors] = useState<{ phone?: string; code?: string }>({});
+  const [error, setError] = useState<string>();
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const digits = normalizePhone(phone);
     const id = code.trim().toUpperCase().replace(/\s+/g, "-");
-    const next: typeof errors = {};
-    if (!digits) next.phone = "Enter the 10-digit mobile number registered with us";
-    if (!PARTNER_ID.test(id)) next.code = "Enter your Partner ID, for example GCS-BSA-001";
-    setErrors(next);
-    if (next.phone || next.code || !digits) return;
-    leaveHandoff({ kind: "partner", phone: digits, code: id });
-    window.location.assign(`${CRM_APP}/partner-login`);
+    if (!PARTNER_ID.test(id)) return setError("Enter your Partner ID, for example GCS-BSA-001");
+    setError(undefined);
+    window.location.assign(`${CRM_APP}/partner-login?id=${encodeURIComponent(id)}`);
   };
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <div className="space-y-4">
-        <div>
-          <label htmlFor={`${uid}-phone`} className={labelClass}>
-            Registered Mobile Number <span className="text-gold">*</span>
-          </label>
-          <input
-            id={`${uid}-phone`}
-            className={fieldClass}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="10-digit mobile number"
-            inputMode="tel"
-            autoComplete="tel-national"
-            maxLength={15}
-          />
-          <Err text={errors.phone} />
-        </div>
-        <div>
-          <label htmlFor={`${uid}-code`} className={labelClass}>
-            Partner ID <span className="text-gold">*</span>
-          </label>
-          <input
-            id={`${uid}-code`}
-            className={`${fieldClass} tracking-widest uppercase`}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="e.g. GCS-BSA-001"
-            autoComplete="off"
-            maxLength={24}
-          />
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            The Partner ID GCS gave you when you joined.
-          </p>
-          <Err text={errors.code} />
-        </div>
+      <div>
+        <label htmlFor={`${uid}-code`} className={labelClass}>
+          Partner ID <span className="text-gold">*</span>
+        </label>
+        <input
+          id={`${uid}-code`}
+          className={`${fieldClass} tracking-widest uppercase`}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="e.g. GCS-BSA-001"
+          autoComplete="off"
+          maxLength={24}
+        />
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          The Partner ID GCS gave you when you joined. Next, confirm it is you with your password or
+          a code sent to your email.
+        </p>
+        <Err text={error} />
       </div>
       <button type="submit" className={submitClass}>
         Go to partner sign in

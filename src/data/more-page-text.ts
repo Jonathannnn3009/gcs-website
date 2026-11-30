@@ -346,16 +346,16 @@ export const TRACK_TEXT_SECTIONS: HomeTextSection[] = [
       {
         id: "partner.text",
         label: "Paragraph",
-        text: "Enter your registered mobile number and your Partner ID, and we will take you to your partner portal. There you sign in with your password.",
+        text: "Enter your Partner ID and we will take you to your partner portal. There you confirm it is you with your password or a code sent to your email.",
         long: true,
       },
       { id: "partner.p1", label: "Point 1", text: "Every client you have referred, in one place" },
       { id: "partner.p2", label: "Point 2", text: "Where each file stands, from referral to disbursal" },
-      { id: "partner.p3", label: "Point 3", text: "Your commission structure" },
+      { id: "partner.p3", label: "Point 3", text: "Your commission paid and due" },
       {
         id: "partner.p4",
         label: "Point 4",
-        text: "Lost your Partner ID? Confirm your mobile number and we text it to you",
+        text: "Lost your Partner ID? Confirm your mobile number and we send it to you",
       },
       { id: "partner.noId", label: "Link under the form", text: "Do not have a Partner ID?" },
       {
