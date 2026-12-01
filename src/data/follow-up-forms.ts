@@ -4735,7 +4735,7 @@ const withKind = (form: FollowUpForm): FollowUpForm => {
 };
 /** The personal details every bank's form asks for, so the file does not have to be called back for them. */
 const personalStep = (): QuestionStep => ({
-  title: "About you",
+  title: "Your personal details",
   help: "Banks ask for these on every application form.",
   fields: [
     { key: "maritalStatus", label: "Marital status", kind: "choice", options: ["Single", "Married", "Divorced", "Widowed"] },
@@ -4752,7 +4752,7 @@ const personalStep = (): QuestionStep => ({
   ],
 });
 /** Every second form ends with the same questions about the applicant, other property, rent and a second earner. */
-const withProfile = (form: FollowUpForm): FollowUpForm => ({ ...form, steps: [...form.steps, personalStep(), profileStep()] });
+const withProfile = (form: FollowUpForm): FollowUpForm => ({ ...form, steps: [...form.steps.slice(0, 1), personalStep(), ...form.steps.slice(1), profileStep()] });
 /**
  * Questions the assistant plan asks that a product's form did not: each is placed straight after an existing question of
  * the same form, so the order still reads naturally. Kept as data so a missing anchor is a warning, not a broken form.
