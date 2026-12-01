@@ -160,9 +160,9 @@ export function monthsToYearsMonths(months: number): string {
   if (!isFinite(months)) return "—";
   const y = Math.floor(months / 12);
   const m = Math.round(months % 12);
-  if (y === 0) return `${m} mo`;
-  if (m === 0) return `${y} yr`;
-  return `${y} yr ${m} mo`;
+  if (y === 0) return `${m} ${m === 1 ? "month" : "months"}`;
+  if (m === 0) return `${y} ${y === 1 ? "year" : "years"}`;
+  return `${y} ${y === 1 ? "year" : "years"} ${m} ${m === 1 ? "month" : "months"}`;
 }
 
 // Indicative rates — always confirm with the state's sub-registrar.

@@ -106,7 +106,7 @@ export function ConsolidationCalculator() {
                 Time to repay (years, months)
                 <span className="flex items-center gap-1">
                   <input inputMode="numeric" aria-label="Years to repay" placeholder="Yrs" className={FIELD} value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} />
-                  <input inputMode="numeric" aria-label="Extra months to repay" placeholder="Mos" className={FIELD} value={extraMonths} onChange={(e) => setExtraMonths(e.target.value.replace(/\D/g, ""))} />
+                  <input inputMode="numeric" aria-label="Extra months to repay" placeholder="Months" className={FIELD} value={extraMonths} onChange={(e) => setExtraMonths(e.target.value.replace(/\D/g, ""))} />
                 </span>
               </label>
               <label className="flex flex-col justify-between gap-1 text-[11px] font-semibold text-muted-foreground">

@@ -46,7 +46,7 @@ export function TenureField({
   };
 
   const box = (part: "y" | "m", value: number, unit: string, name: string) => (
-    <div className="flex w-[5.25rem] items-center gap-1 rounded-lg bg-secondary px-2.5 py-1">
+    <div className="flex min-w-[5.25rem] items-center gap-1 rounded-lg bg-secondary px-2.5 py-1">
       <input
         type="text"
         inputMode="numeric"
@@ -55,7 +55,7 @@ export function TenureField({
         onFocus={(e) => e.currentTarget.select()}
         onBlur={leave}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        className="min-w-0 flex-1 bg-transparent text-right text-[15px] font-bold text-gold-dark outline-none"
+        className="w-9 min-w-0 flex-1 bg-transparent text-right text-[15px] font-bold text-gold-dark outline-none"
         aria-label={`${ariaLabel}: ${name}`}
       />
       <span className="text-[13px] font-bold text-gold-dark">{unit}</span>
@@ -68,7 +68,7 @@ export function TenureField({
         <label className="text-sm font-semibold text-foreground">{label}</label>
         <div className="flex shrink-0 items-center gap-2">
           {box("y", years, "Yrs", "years")}
-          {box("m", rest, "Mos", "months")}
+          {box("m", rest, rest === 1 ? "Month" : "Months", "months")}
         </div>
       </div>
       <input

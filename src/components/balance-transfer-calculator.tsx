@@ -143,7 +143,7 @@ export function BalanceTransferCalculator() {
                 </p>
                 <p className="mt-1 text-lg font-extrabold text-gold">
                   {isFinite(result.breakevenMonths)
-                    ? `${Math.ceil(result.breakevenMonths)} mo`
+                    ? `${Math.ceil(result.breakevenMonths)} ${Math.ceil(result.breakevenMonths) === 1 ? "month" : "months"}`
                     : "—"}
                 </p>
               </div>
