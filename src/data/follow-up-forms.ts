@@ -207,14 +207,14 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
     },
     {
       key: "annualTurnover",
-      label: "Annual turnover (last financial year)",
+      label: "Gross annual turnover (last financial year)",
       kind: "amount",
       placeholder: "e.g. 75,00,000",
       showWhen: { key: cat, values: ["Self-Employed"] },
     },
     {
       key: "annualProfit",
-      label: "Net profit as shown in the ITR (last financial year)",
+      label: "Net profit as per ITR (last financial year)",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 12,00,000",
@@ -286,8 +286,8 @@ const creditStep = (
     {
       key: "existingEmi",
       label: business
-        ? "Total repayments the business makes every month"
-        : "Total EMIs you pay every month",
+        ? "Total monthly EMI obligations of the business"
+        : "Total monthly EMI obligations",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 25,000",
@@ -299,14 +299,14 @@ const creditStep = (
     // The biggest running loan in detail, then one more; the monthly total above covers the rest.
     {
       key: "loan1Bank",
-      label: "Bank or NBFC of your biggest running loan",
+      label: "Existing loan 1: bank or NBFC",
       kind: "text",
       placeholder: "e.g. HDFC Bank",
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Type",
-      label: "What kind of loan is it?",
+      label: "Type of loan",
       kind: "choice",
       dropdown: true,
       options: [
@@ -323,21 +323,21 @@ const creditStep = (
     },
     {
       key: "loan1Original",
-      label: "Original loan amount",
+      label: "Original sanctioned amount",
       kind: "amount",
       placeholder: rupee,
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Outstanding",
-      label: "Amount still to be repaid",
+      label: "Present outstanding amount",
       kind: "amount",
       placeholder: rupee,
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Emi",
-      label: "Its monthly EMI",
+      label: "Monthly EMI",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 25,000",
@@ -345,13 +345,13 @@ const creditStep = (
     },
     {
       key: "loan1Roi",
-      label: "Its interest rate",
+      label: "Rate of interest (%)",
       kind: "percent",
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Left",
-      label: "How much time is left, and since when has it been running?",
+      label: "Balance tenure, and the date the loan started",
       kind: "text",
       placeholder: "e.g. 6 years left, running since 2021",
       showWhen: { key: "hasLoans", values: ["Yes"] },
@@ -371,7 +371,7 @@ const creditStep = (
     },
     {
       key: "loan2Type",
-      label: "What kind of loan is it?",
+      label: "Type of loan",
       kind: "choice",
       dropdown: true,
       options: [
@@ -388,14 +388,14 @@ const creditStep = (
     },
     {
       key: "loan2Outstanding",
-      label: "Amount still to be repaid",
+      label: "Present outstanding amount",
       kind: "amount",
       placeholder: rupee,
       showWhen: { key: "hasLoan2", values: ["Yes"] },
     },
     {
       key: "loan2Emi",
-      label: "Its monthly EMI",
+      label: "Monthly EMI",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 10,000",
@@ -405,7 +405,7 @@ const creditStep = (
       key: "latePayments",
       label: business
         ? "Any late or missed repayments or cheque returns in the last 12 months?"
-        : "Any late or missed EMI or card payments in the last 12 months?",
+        : "Any delay or default in EMI or card payments in the last 12 months?",
       kind: "choice",
       options: ["No", "Yes, once or twice", "Yes, more often", "Not sure"],
       showWhen: { key: "hasLoans", values: ["Yes"] },
@@ -414,7 +414,7 @@ const creditStep = (
       key: "cibilKnown",
       label: business
         ? "Roughly what is the owner's or promoters' CIBIL score?"
-        : "Roughly what is your CIBIL score?",
+        : "Your approximate CIBIL score",
       kind: "choice",
       options: ["750 or above", "700 to 749", "650 to 699", "Below 650", "I don't know"],
     },
@@ -444,39 +444,39 @@ const creditStep = (
     },
     {
       key: "appliedElsewhere",
-      label: `Have you applied for ${/^[aeiou]/i.test(loan) ? "an" : "a"} ${loan} with another lender?`,
+      label: `Have you applied for ${/^[aeiou]/i.test(loan) ? "an" : "a"} ${loan} with another bank or NBFC?`,
       kind: "choice",
       options: YES_NO,
     },
     {
       key: "appliedBank",
-      label: "Which bank or NBFC?",
+      label: "Name of the bank or NBFC",
       kind: "text",
       showWhen: { key: "appliedElsewhere", values: ["Yes"] },
     },
     {
       key: "appliedStatus",
-      label: "Where does that application stand?",
+      label: "Present status of that application",
       kind: "choice",
       options: ["Under process", "Approved", "Sanctioned", "Declined", "On hold", "Withdrawn", "Other"],
       showWhen: { key: "appliedElsewhere", values: ["Yes"] },
     },
     {
       key: "appliedRemarks",
-      label: "Any reason or remark they gave?",
+      label: "Reason or remark given by the lender",
       kind: "text",
       placeholder: "If you know it",
       showWhen: { key: "appliedElsewhere", values: ["Yes"] },
     },
     {
       key: "pastRejection",
-      label: `Has ${/^[aeiou]/i.test(loan) ? "an" : "a"} ${loan} application of yours been declined before?`,
+      label: `Was any ${loan} application of yours rejected earlier?`,
       kind: "choice",
       options: YES_NO,
     },
     {
       key: "pastRejectionNote",
-      label: "Which lender, and when?",
+      label: "Name of the lender and the year",
       kind: "text",
       placeholder: "If you remember",
       showWhen: { key: "pastRejection", values: ["Yes"] },
@@ -586,7 +586,7 @@ const profileStep = (): QuestionStep => ({
     },
     {
       key: "otherPropertyType",
-      label: "What kind of property is it?",
+      label: "Type of that property",
       kind: "choice",
       dropdown: true,
       options: ["Residential flat", "Shop", "Office", "Commercial", "Industrial", "Other"],
@@ -594,14 +594,14 @@ const profileStep = (): QuestionStep => ({
     },
     {
       key: "otherPropertyLocation",
-      label: "Where is it?",
+      label: "Location of that property",
       kind: "text",
       placeholder: "Area or locality",
       showWhen: { key: "ownsOtherProperty", values: ["Yes"] },
     },
     {
       key: "otherPropertyUse",
-      label: "Who uses it?",
+      label: "Present use of that property",
       kind: "choice",
       options: ["I live in it", "It is rented out", "It is empty"],
       showWhen: { key: "ownsOtherProperty", values: ["Yes"] },
@@ -792,14 +792,14 @@ const HOME_LOAN: FollowUpForm = {
         },
         {
           key: "builderName",
-          label: "Builder / project name",
+          label: "Name of the builder / project",
           kind: "text",
           placeholder: "If you have one in mind",
           showWhen: { key: "purpose", values: ["Under-construction property (builder purchase)"] },
         },
         {
           key: "agreementValue",
-          label: "Property price / agreement value",
+          label: "Agreement value / cost of the property",
           kind: "amount",
           placeholder: rupee,
           help: "A rough figure is fine if it is not final yet.",
@@ -815,7 +815,7 @@ const HOME_LOAN: FollowUpForm = {
         },
         {
           key: "workCost",
-          label: "Estimated cost of the construction / renovation",
+          label: "Estimated cost of construction / renovation",
           kind: "amount",
           placeholder: rupee,
           help: "A rough figure is fine.",
@@ -835,14 +835,14 @@ const HOME_LOAN: FollowUpForm = {
         // Moving or topping up a running home loan.
         {
           key: "bank",
-          label: "Which bank or finance company has the loan now?",
+          label: "Present lender (bank or NBFC)",
           kind: "text",
           placeholder: "Name of the lender",
           showWhen: { key: "homeLoanType", values: HL_MOVE },
         },
         {
           key: "outstanding",
-          label: "Amount still to be repaid on it",
+          label: "Present outstanding amount",
           kind: "amount",
           placeholder: rupee,
           showWhen: { key: "homeLoanType", values: HL_MOVE },
@@ -874,7 +874,7 @@ const HOME_LOAN: FollowUpForm = {
         },
         {
           key: "ownContribution",
-          label: "Your own contribution available (savings or down payment)",
+          label: "Own contribution (margin money)",
           kind: "amount",
           allowZero: true,
           placeholder: rupee,
@@ -906,7 +906,7 @@ const HOME_LOAN: FollowUpForm = {
       fields: [
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: [
             "Up to 10 years",
@@ -976,7 +976,7 @@ const securityStep = (
     // The reasons that fit a business owner are not the ones that fit a salaried person, so each sees their own list.
     {
       key: "purposeBusiness",
-      label: "What do you need the money for?",
+      label: "Purpose of the loan",
       kind: "choice",
       required: true,
       options: [
@@ -991,7 +991,7 @@ const securityStep = (
     },
     {
       key: "purpose",
-      label: "What do you need the money for?",
+      label: "Purpose of the loan",
       kind: "choice",
       required: true,
       options: [
@@ -1094,7 +1094,7 @@ const securityStep = (
     },
     {
       key: "mortgageOutstanding",
-      label: "Amount still to be repaid on it",
+      label: "Present outstanding amount",
       kind: "amount",
       allowZero: true,
       placeholder: rupee,
@@ -1128,7 +1128,7 @@ const repayStep = (tenure: string[], overdraft: boolean): QuestionStep => ({
   fields: [
     {
       key: "tenure",
-      label: "Preferred repayment period",
+      label: "Loan tenure required",
       kind: "choice",
       options: tenure,
     },
@@ -1266,7 +1266,7 @@ const LEASE_RENTAL: FollowUpForm = {
         },
         {
           key: "mortgageOutstanding",
-          label: "Amount still to be repaid on it",
+          label: "Present outstanding amount",
           kind: "amount",
           allowZero: true,
           placeholder: rupee,
@@ -1286,14 +1286,14 @@ const LEASE_RENTAL: FollowUpForm = {
       fields: [
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: TENURE_5_20,
         },
         { key: "timeline", label: "When do you need the loan?", kind: "choice", options: TIMELINE },
         {
           key: "purpose",
-          label: "What will you use the money for?",
+          label: "Purpose of the loan",
           kind: "choice",
           options: [
             "Business needs",
@@ -1342,7 +1342,7 @@ const LEASE_RENTAL: FollowUpForm = {
         },
         {
           key: "firmTurnover",
-          label: "Annual turnover (last financial year)",
+          label: "Gross annual turnover (last financial year)",
           kind: "amount",
           placeholder: "e.g. 5,00,00,000",
           showWhen: { key: "ownerType", values: ["A company", "A partnership firm or LLP"] },
@@ -1398,17 +1398,17 @@ const BALANCE_TRANSFER: FollowUpForm = {
         },
         {
           key: "bank",
-          label: "Which bank or finance company has it now?",
+          label: "Present lender (bank or NBFC)",
           kind: "text",
           placeholder: "Name of the lender",
         },
         {
           key: "outstanding",
-          label: "Amount still to be repaid",
+          label: "Present outstanding amount",
           kind: "amount",
           placeholder: rupee,
         },
-        { key: "rate", label: "Interest rate you pay now", kind: "percent" },
+        { key: "rate", label: "Present rate of interest (%)", kind: "percent" },
         {
           key: "emi",
           label: "Your EMI for this loan",
@@ -1601,7 +1601,7 @@ const limitStep = (): QuestionStep => ({
     },
     {
       key: "btLender",
-      label: "Which lender has it now?",
+      label: "Present lender",
       kind: "text",
       placeholder: "Name of the bank or finance company",
       showWhen: {
@@ -1621,7 +1621,7 @@ const limitStep = (): QuestionStep => ({
     },
     {
       key: "btRate",
-      label: "Interest rate you pay now",
+      label: "Present rate of interest (%)",
       kind: "percent",
       showWhen: {
         key: "requirement",
@@ -1732,7 +1732,7 @@ const DROP_LINE_OVERDRAFT: FollowUpForm = {
       fields: [
         {
           key: "primaryBank",
-          label: "Your main bank",
+          label: "Name of your main bank",
           kind: "text",
           placeholder: "Name of the bank",
         },
@@ -1784,7 +1784,7 @@ const PROJECT_FUNDING: FollowUpForm = {
         },
         {
           key: "projectArea",
-          label: "Where is the project?",
+          label: "Location of the project",
           kind: "text",
           placeholder: "Area / locality and city",
         },
@@ -1881,7 +1881,7 @@ const PROJECT_FUNDING: FollowUpForm = {
         },
         {
           key: "projectDebtAmount",
-          label: "Amount still to be repaid on it",
+          label: "Present outstanding amount",
           kind: "amount",
           allowZero: true,
           placeholder: rupee,
@@ -2071,7 +2071,7 @@ const moneyFields = (opts: {
   },
   {
     key: "annualTurnover",
-    label: "Annual turnover (last financial year)",
+    label: "Gross annual turnover (last financial year)",
     kind: "amount",
     placeholder: "e.g. 75,00,000",
   },
@@ -2079,7 +2079,7 @@ const moneyFields = (opts: {
     key: "annualProfit",
     label: opts.practice
       ? "Net income as shown in the ITR (last financial year)"
-      : "Net profit as shown in the ITR (last financial year)",
+      : "Net profit as per ITR (last financial year)",
     kind: "amount",
     allowZero: true,
     placeholder: "e.g. 12,00,000",
@@ -2140,7 +2140,7 @@ const BUSINESS_LOAN: FollowUpForm = {
       fields: [
         {
           key: "purpose",
-          label: "What is the loan for?",
+          label: "Purpose of the loan",
           kind: "choice",
           options: [
             "Working capital",
@@ -2161,7 +2161,7 @@ const BUSINESS_LOAN: FollowUpForm = {
         },
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
         },
@@ -2210,7 +2210,7 @@ const MICRO_BUSINESS_LOAN: FollowUpForm = {
         },
         {
           key: "age",
-          label: "Your age",
+          label: "Your age (years)",
           kind: "choice",
           options: ["Below 25", "25 to 40", "41 to 55", "56 to 65", "Above 65"],
           help: "Lenders for this loan usually take applicants between 25 and 65.",
@@ -2254,7 +2254,7 @@ const MICRO_BUSINESS_LOAN: FollowUpForm = {
         },
         {
           key: "propertyKind",
-          label: "What kind of property is it?",
+          label: "Type of that property",
           kind: "choice",
           options: ["Residential", "Commercial", "Other"],
           showWhen: {
@@ -2264,7 +2264,7 @@ const MICRO_BUSINESS_LOAN: FollowUpForm = {
         },
         {
           key: "purpose",
-          label: "What is the loan for?",
+          label: "Purpose of the loan",
           kind: "choice",
           options: [
             "Working capital",
@@ -2277,7 +2277,7 @@ const MICRO_BUSINESS_LOAN: FollowUpForm = {
         PURPOSE_OTHER,
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 4 years", "Not sure"],
         },
@@ -2321,7 +2321,7 @@ const UNSECURED_DOD: FollowUpForm = {
         { ...natureField(), showWhen: { key: "applicantType", values: ["Self-Employed"] } },
         {
           key: "vintage",
-          label: "How long has it been running?",
+          label: "Years since the institution / business started",
           kind: "choice",
           showWhen: { key: "applicantType", values: ["Self-Employed"] },
           options: ["Less than 3 years", "3 to 5 years", "5 to 10 years", "More than 10 years"],
@@ -2334,7 +2334,7 @@ const UNSECURED_DOD: FollowUpForm = {
       fields: [
         {
           key: "primaryBank",
-          label: "Your main bank",
+          label: "Name of your main bank",
           kind: "text",
           placeholder: "Name of the bank",
         },
@@ -2439,7 +2439,7 @@ const PROFESSIONAL_LOAN: FollowUpForm = {
       fields: [
         {
           key: "purpose",
-          label: "What is the loan for?",
+          label: "Purpose of the loan",
           kind: "choice",
           options: [
             "Setting up or moving a practice",
@@ -2459,7 +2459,7 @@ const PROFESSIONAL_LOAN: FollowUpForm = {
         },
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 2 years", "2 to 4 years", "4 to 6 years", "6 to 7 years", "Not sure"],
         },
@@ -2605,7 +2605,7 @@ const PRIVATE_FUNDING: FollowUpForm = {
         },
         {
           key: "monthlyObligation",
-          label: "Total repayments the business makes every month",
+          label: "Total monthly EMI obligations of the business",
           kind: "amount",
           placeholder: "e.g. 8,00,000",
           showWhen: { key: "hasLoans", values: ["Yes"] },
@@ -2626,13 +2626,13 @@ const PRIVATE_FUNDING: FollowUpForm = {
         },
         {
           key: "pastRejection",
-          label: "Has a funding request of yours been declined before?",
+          label: "Has any funding request of yours been rejected earlier?",
           kind: "choice",
           options: YES_NO,
         },
         {
           key: "pastRejectionNote",
-          label: "Which lender, and when?",
+          label: "Name of the lender and the year",
           kind: "text",
           placeholder: "If you remember",
           showWhen: { key: "pastRejection", values: ["Yes"] },
@@ -2673,7 +2673,7 @@ const bankingStep = (): QuestionStep => ({
   title: "Your banking",
   help: "Lenders go by how your main account has run over the last year.",
   fields: [
-    { key: "primaryBank", label: "Your main bank", kind: "text", placeholder: "Name of the bank" },
+    { key: "primaryBank", label: "Name of your main bank", kind: "text", placeholder: "Name of the bank" },
     {
       key: "monthlyCredits",
       label: "Average amount that comes into the account every month",
@@ -2738,7 +2738,7 @@ const moveFields = (
   },
   {
     key: "presentLender",
-    label: "Which lender has it now?",
+    label: "Present lender",
     kind: "text",
     placeholder: "Name of the bank or finance company",
     showWhen: { key: "requirement", values: [options[1], options[2]] },
@@ -2752,7 +2752,7 @@ const moveFields = (
   },
   {
     key: "presentRate",
-    label: "Interest rate you pay now",
+    label: "Present rate of interest (%)",
     kind: "percent",
     showWhen: { key: "requirement", values: [options[1], options[2]] },
   },
@@ -2805,7 +2805,7 @@ const CGTMSE: FollowUpForm = {
         },
         {
           key: "vintage",
-          label: "How long has it been running?",
+          label: "Years since the institution / business started",
           kind: "choice",
           options: [
             "Less than 1 year",
@@ -2849,7 +2849,7 @@ const CGTMSE: FollowUpForm = {
         },
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: [
             "Up to 3 years",
@@ -2912,20 +2912,20 @@ const MACHINE_LOAN: FollowUpForm = {
         },
         {
           key: "vendorName",
-          label: "Who is the vendor?",
+          label: "Name of the vendor / supplier",
           kind: "text",
           placeholder: "Name of the vendor or supplier",
           showWhen: { key: "vendorStatus", values: ["Yes, finalised"] },
         },
         {
           key: "cost",
-          label: "Total cost of the equipment, including GST",
+          label: "Total cost of the equipment (including GST)",
           kind: "amount",
           placeholder: rupee,
         },
         {
           key: "ownContribution",
-          label: "Your own contribution",
+          label: "Own contribution (margin money)",
           kind: "amount",
           allowZero: true,
           placeholder: rupee,
@@ -2965,7 +2965,7 @@ const MACHINE_LOAN: FollowUpForm = {
       fields: [
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 2 years", "2 to 4 years", "4 to 6 years", "6 to 7 years", "Not sure"],
         },
@@ -3055,7 +3055,7 @@ const WORKING_CAPITAL_TERM_LOAN: FollowUpForm = {
       fields: [
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
         },
@@ -3362,7 +3362,7 @@ const BANK_GUARANTEE: FollowUpForm = {
         },
         {
           key: "bank",
-          label: "Which bank do you bank with?",
+          label: "Name of your main bank",
           kind: "text",
           placeholder: "Name of the bank",
         },
@@ -3406,14 +3406,14 @@ const LETTER_OF_CREDIT: FollowUpForm = {
         },
         {
           key: "country",
-          label: "Which country are you buying from?",
+          label: "Country of the supplier",
           kind: "text",
           placeholder: "e.g. China, UAE, Germany",
           showWhen: { key: "lcType", values: ["Import"] },
         },
         {
           key: "goods",
-          label: "What are you buying?",
+          label: "Goods to be imported / purchased",
           kind: "text",
           placeholder: "e.g. Raw material, machinery, finished goods",
         },
@@ -3580,14 +3580,14 @@ const PERSONAL_LOAN: FollowUpForm = {
       fields: [
         {
           key: "age",
-          label: "Your age",
+          label: "Your age (years)",
           kind: "choice",
           options: AGE_BANDS,
           help: "Lenders for this loan usually take applicants between about 21 and 60.",
         },
         {
           key: "residence",
-          label: "Where do you live?",
+          label: "Present residence",
           kind: "choice",
           options: [
             "In my own house",
@@ -3604,7 +3604,7 @@ const PERSONAL_LOAN: FollowUpForm = {
       fields: [
         {
           key: "purpose",
-          label: "What is the loan for?",
+          label: "Purpose of the loan",
           kind: "choice",
           options: [
             "Medical need",
@@ -3627,7 +3627,7 @@ const PERSONAL_LOAN: FollowUpForm = {
         },
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
         },
@@ -3656,7 +3656,7 @@ const LOAN_CONSOLIDATION: FollowUpForm = {
     {
       title: "Your repayment plan",
       fields: [
-        { key: "tenure", label: "Preferred repayment period", kind: "choice", options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"] },
+        { key: "tenure", label: "Loan tenure required", kind: "choice", options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"] },
         { key: "timeline", label: "When do you need the money?", kind: "choice", options: TIMELINE },
       ],
     },
@@ -3675,14 +3675,14 @@ const EDUCATION_LOAN: FollowUpForm = {
       fields: [
         {
           key: "destination",
-          label: "Where will the student study?",
+          label: "Study destination",
           kind: "choice",
           required: true,
           options: ["In India", "Abroad"],
         },
         {
           key: "country",
-          label: "Which country?",
+          label: "Country of study",
           kind: "text",
           placeholder: "e.g. USA, UK, Canada, Australia",
           showWhen: { key: "destination", values: ["Abroad"] },
@@ -3708,7 +3708,7 @@ const EDUCATION_LOAN: FollowUpForm = {
         { key: "institution", label: "College or university", kind: "text" },
         {
           key: "admission",
-          label: "Where is the admission?",
+          label: "Status of admission",
           kind: "choice",
           noOther: true,
           options: ["Confirmed", "Waiting for the result", "Applied", "Not yet applied"],
@@ -3739,13 +3739,13 @@ const EDUCATION_LOAN: FollowUpForm = {
       fields: [
         {
           key: "totalCost",
-          label: "Total cost of the course and living",
+          label: "Total cost of the course, including living expenses",
           kind: "amount",
           placeholder: "e.g. 40,00,000",
         },
         {
           key: "ownFunds",
-          label: "Money the family can put in",
+          label: "Family contribution (margin money)",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 5,00,000, or 0 if none",
@@ -3777,14 +3777,14 @@ const EDUCATION_LOAN: FollowUpForm = {
       fields: [
         {
           key: "coRelation",
-          label: "Who will be the co-applicant?",
+          label: "Relationship of the co-applicant with the student",
           kind: "choice",
           required: true,
           options: ["Father", "Mother", "Spouse", "Guardian", "Other"],
         },
         {
           key: "coWork",
-          label: "What does the co-applicant do?",
+          label: "Occupation of the co-applicant",
           kind: "choice",
           options: [
             "Salaried",
@@ -3876,7 +3876,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "affiliatedBody",
-          label: "Which university, council or body is it affiliated to?",
+          label: "University, board or council it is affiliated to",
           kind: "text",
           placeholder: "e.g. Mumbai University, Pharmacy Council of India",
           showWhen: {
@@ -3886,21 +3886,21 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "courses",
-          label: "Which courses does it run?",
+          label: "Courses run by the institution",
           kind: "choice",
           options: ["B.Ed", "Pharmacy", "Nursing", "Management", "More than one of these", "Other"],
           showWhen: { key: "institutionType", values: ["College or higher education institute"] },
         },
         {
           key: "studentStrength",
-          label: "How many students does it have?",
+          label: "Total student strength",
           kind: "choice",
           options: ["Less than 200", "200 to 300", "300 to 400", "More than 400"],
           help: "Lenders ask for a minimum, from 200 to 400 depending on the programme. Say it as it is.",
         },
         {
           key: "yearsRunning",
-          label: "How long has it been running?",
+          label: "Years since the institution / business started",
           kind: "choice",
           options: ["Less than 3 years", "3 to 5 years", "More than 5 years"],
         },
@@ -3988,7 +3988,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "propertyKind",
-          label: "What kind of property is it?",
+          label: "Type of that property",
           kind: "choice",
           options: [
             "School or college building or land",
@@ -4012,7 +4012,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "propertyArea",
-          label: "Where is the property?",
+          label: "Location of the property",
           kind: "text",
           placeholder: "Area / locality and city",
           showWhen: { key: "securityOffered", values: ["Yes, property"] },
@@ -4034,7 +4034,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "mortgageOutstanding",
-          label: "Amount still to be repaid on it",
+          label: "Present outstanding amount",
           kind: "amount",
           allowZero: true,
           placeholder: rupee,
@@ -4042,7 +4042,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 5 years", "5 to 10 years", "10 to 15 years", "Not sure"],
         },
@@ -4066,7 +4066,7 @@ const carWork = (): QuestionStep[] => [
       },
       {
         key: "tenure",
-        label: "Preferred repayment period",
+        label: "Loan tenure required",
         kind: "choice",
         options: ["Up to 2 years", "2 to 3 years", "3 to 5 years", "5 to 7 years", "Not sure"],
       },
@@ -4092,7 +4092,7 @@ const NEW_CAR_LOAN: FollowUpForm = {
       fields: [
         {
           key: "carModel",
-          label: "Which car are you buying?",
+          label: "Make and model of the car",
           kind: "text",
           required: true,
           placeholder: "Make and model, e.g. Hyundai Creta",
@@ -4111,7 +4111,7 @@ const NEW_CAR_LOAN: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment you can make",
+          label: "Down payment / margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 2,00,000, or 0 if none",
@@ -4142,7 +4142,7 @@ const USED_CAR_LOAN: FollowUpForm = {
       fields: [
         {
           key: "carModel",
-          label: "Which car are you buying?",
+          label: "Make and model of the car",
           kind: "text",
           required: true,
           placeholder: "Make and model, e.g. Maruti Swift",
@@ -4168,7 +4168,7 @@ const USED_CAR_LOAN: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment you can make",
+          label: "Down payment / margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 1,50,000, or 0 if none",
@@ -4236,7 +4236,7 @@ const CAR_REFINANCE: FollowUpForm = {
         },
         {
           key: "carLoanOutstanding",
-          label: "Amount still to be repaid",
+          label: "Present outstanding amount",
           kind: "amount",
           placeholder: rupee,
           showWhen: { key: "carLoan", values: ["Yes"] },
@@ -4268,7 +4268,7 @@ const CAR_REFINANCE: FollowUpForm = {
         PURPOSE_OTHER,
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
         },
@@ -4327,7 +4327,7 @@ const COMMERCIAL_VEHICLE: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment you can make",
+          label: "Down payment / margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 5,00,000, or 0 if none",
@@ -4388,7 +4388,7 @@ const COMMERCIAL_VEHICLE: FollowUpForm = {
       fields: [
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 2 years", "2 to 4 years", "4 to 5 years", "5 to 7 years", "Not sure"],
         },
@@ -4453,7 +4453,7 @@ const LOAN_AGAINST_SECURITIES: FollowUpForm = {
       fields: [
         {
           key: "purpose",
-          label: "What will you use the money for?",
+          label: "Purpose of the loan",
           kind: "choice",
           options: [
             "A personal need",
@@ -4567,7 +4567,7 @@ const CAR_LOAN: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment you can make",
+          label: "Down payment / margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 1,50,000, or 0 if none",
@@ -4599,7 +4599,7 @@ const CAR_LOAN: FollowUpForm = {
         },
         {
           key: "carLoanOutstanding",
-          label: "Amount still to be repaid",
+          label: "Present outstanding amount",
           kind: "amount",
           placeholder: rupee,
           showWhen: { key: "carLoan", values: ["Yes"] },
@@ -4643,7 +4643,7 @@ const CAR_LOAN: FollowUpForm = {
         },
         {
           key: "tenure",
-          label: "Preferred repayment period",
+          label: "Loan tenure required",
           kind: "choice",
           options: ["Up to 2 years", "2 to 3 years", "3 to 5 years", "5 to 7 years", "Not sure"],
         },
@@ -4850,9 +4850,9 @@ const withCommon = (form: FollowUpForm): FollowUpForm => {
   const keys = new Set(form.steps.flatMap((st) => st.fields.map((f) => f.key)));
   const fields: QuestionField[] = [];
   if (!keys.has("age") && !form.slugs.some((sl) => NO_AGE.includes(sl))) {
-    fields.push({ key: "age", label: "Your age", kind: "choice", options: ["Below 25", "25 to 40", "41 to 55", "56 to 65", "Above 65"], help: "Lenders set age limits, so it helps us pick the right ones." });
+    fields.push({ key: "age", label: "Your age (years)", kind: "choice", options: ["Below 25", "25 to 40", "41 to 55", "56 to 65", "Above 65"], help: "Lenders set age limits, so it helps us pick the right ones." });
   }
-  if (!form.slugs.some((sl) => NO_AGE.includes(sl))) fields.push({ key: "employerName", label: "Name of your employer or business", kind: "text", placeholder: "As on your papers" });
+  if (!form.slugs.some((sl) => NO_AGE.includes(sl))) fields.push({ key: "employerName", label: "Name of employer / business", kind: "text", placeholder: "As on your papers" });
   fields.push({ key: "callTime", label: "Best time for our expert to call you", kind: "choice", options: ["Morning (9 am to 12 noon)", "Afternoon (12 noon to 4 pm)", "Evening (4 pm to 8 pm)", "Any time"] });
   return { ...form, steps: [...form.steps, { title: "A few last details", fields }] };
 };
