@@ -24,6 +24,8 @@ export type FollowUpForm = {
 };
 
 const YES_NO = ["Yes", "No"];
+/** How the co-applicant or another earner is related to the applicant, as the banks list it. */
+const REL_OPTIONS = ["Spouse", "Father", "Mother", "Brother", "Sister", "Son", "Daughter", "Business partner", "Other"];
 const rupee = "e.g. 50,00,000";
 const only = (...values: string[]) => values;
 
@@ -45,7 +47,7 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       : []),
     {
       key: "employerType",
-      label: "Where do you work?",
+      label: "Type of employer",
       kind: "choice",
       options: [
         "Government / PSU",
@@ -58,17 +60,24 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
     },
     {
       key: "yearsInJob",
-      label: "Time with the current employer",
+      label: "Years in the current job",
       kind: "choice",
       options: ["Less than 1 year", "1 to 3 years", "3 to 5 years", "More than 5 years"],
       showWhen: { key: cat, values: ["Salaried"] },
     },
     {
       key: "totalExperience",
-      label: "Total work experience so far",
+      label: "Total work experience, all jobs together",
       kind: "choice",
       options: ["Less than 1 year", "1 to 3 years", "3 to 5 years", "More than 5 years"],
       showWhen: { key: "yearsInJob", values: ["Less than 1 year"] },
+    },
+    {
+      key: "designation",
+      label: "Your designation",
+      kind: "text",
+      placeholder: "e.g. Senior Manager, Accountant",
+      showWhen: { key: cat, values: ["Salaried"] },
     },
     {
       key: "netSalary",
@@ -89,12 +98,80 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       },
     },
     {
-      key: "businessType",
-      label: "Your business or profession",
-      kind: "text",
-      placeholder: "e.g. Trader, Doctor, CA, Contractor",
+      key: "entityType",
+      label: "Type of business entity",
+      kind: "choice",
+      options: [
+        "Proprietorship",
+        "Partnership firm",
+        "LLP",
+        "Private Limited company",
+        "Public Limited company",
+        "HUF",
+        "Trust or society",
+        "Other",
+      ],
+      help: "Banks ask for different papers, and for details of the partners or directors, depending on this.",
       showWhen: { key: cat, values: ["Self-Employed"] },
     },
+    {
+      key: "businessNature",
+      label: "Nature of the business",
+      kind: "choice",
+      options: [
+        "Manufacturer",
+        "Wholesale trader",
+        "Retail trader",
+        "Service provider",
+        "Professional (doctor, CA, lawyer, architect, engineer)",
+        "Other",
+      ],
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "businessType",
+      label: "What the business or profession does, in a few words",
+      kind: "text",
+      placeholder: "e.g. Trading in electrical goods, Practising doctor, Civil contractor",
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "premises",
+      label: "Are the business premises owned or rented?",
+      kind: "choice",
+      options: ["Owned", "Rented", "Parental or family-owned", "Other"],
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "partnerCount",
+      label: "How many partners or directors does the firm or company have, including you?",
+      kind: "choice",
+      options: ["2", "3", "4", "5 or more"],
+      showWhen: { key: "entityType", values: ["Partnership firm", "LLP", "Private Limited company", "Public Limited company", "HUF", "Trust or society"] },
+    },
+    {
+      key: "yourShare",
+      label: "Your own profit share or shareholding in it",
+      kind: "percent",
+      showWhen: { key: "entityType", values: ["Partnership firm", "LLP", "Private Limited company", "Public Limited company"] },
+    },
+    ...[2, 3, 4].flatMap((n) => {
+      const shownFor = ["2", "3", "4", "5 or more"].slice(n - 2);
+      const cond = { key: "partnerCount", values: shownFor };
+      const who = n === 2 ? "second" : n === 3 ? "third" : "fourth";
+      return [
+        { key: `partner${n}Name`, label: `Name of the ${who} partner or director`, kind: "text" as const, showWhen: cond },
+        {
+          key: `partner${n}Role`,
+          label: `Designation of the ${who} partner or director`,
+          kind: "choice" as const,
+          options: ["Partner", "Designated partner", "Managing partner", "Director", "Managing director", "Whole-time director", "Trustee", "Karta (HUF)", "Other"],
+          showWhen: cond,
+        },
+        { key: `partner${n}Share`, label: `Profit share or shareholding of the ${who} partner or director`, kind: "percent" as const, showWhen: cond },
+        { key: `partner${n}Experience`, label: `Years of experience of the ${who} partner or director`, kind: "text" as const, placeholder: "In years", showWhen: cond },
+      ];
+    }),
     {
       key: "yearsInBusiness",
       label: "Years in the business or profession",
@@ -104,7 +181,7 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
     },
     {
       key: "gstRegistered",
-      label: "Is your business registered under GST?",
+      label: "Is the business registered under GST?",
       kind: "choice",
       options: [
         "Yes, and returns are filed regularly",
@@ -414,27 +491,40 @@ const coApplicantStep = (): QuestionStep => ({
   fields: [
     {
       key: "coApplicant",
-      label: "Will someone apply with you (spouse, parent, sibling, partner)?",
+      label: "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
       kind: "choice",
       options: YES_NO,
     },
     {
+      key: "coApplicantName",
+      label: "Co-applicant's full name, as on the PAN card",
+      kind: "text",
+      showWhen: { key: "coApplicant", values: ["Yes"] },
+    },
+    {
       key: "coApplicantRelation",
-      label: "How are they related to you?",
+      label: "Relationship of the co-applicant with you",
       kind: "choice",
-      options: ["Spouse", "Parent", "Sibling", "Child", "Business partner", "Other"],
+      options: REL_OPTIONS,
       showWhen: { key: "coApplicant", values: ["Yes"] },
     },
     {
       key: "coApplicantMobile",
-      label: "Their mobile number",
+      label: "Co-applicant's mobile number",
       kind: "text",
       placeholder: "10-digit mobile",
       showWhen: { key: "coApplicant", values: ["Yes"] },
     },
     {
+      key: "coApplicantOwner",
+      label: "Is the co-applicant also an owner of the property?",
+      kind: "choice",
+      options: ["Yes", "No", "There is no property yet"],
+      showWhen: { key: "coApplicant", values: ["Yes"] },
+    },
+    {
       key: "coApplicantWork",
-      label: "What do they do?",
+      label: "Occupation of the co-applicant",
       kind: "choice",
       options: [
         "Salaried",
@@ -447,7 +537,7 @@ const coApplicantStep = (): QuestionStep => ({
     },
     {
       key: "coApplicantIncome",
-      label: "Their monthly income",
+      label: "Co-applicant's monthly income (take-home salary, or business income)",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 60,000",
@@ -463,7 +553,7 @@ const coApplicantStep = (): QuestionStep => ({
     },
     {
       key: "coApplicantEmi",
-      label: "EMIs they already pay every month",
+      label: "EMIs the co-applicant already pays every month",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 10,000, or 0 if none",
@@ -544,9 +634,9 @@ const profileStep = (): QuestionStep => ({
     },
     {
       key: "extraEarnerRelation",
-      label: "How are they related to you?",
+      label: "Relationship of that person with you",
       kind: "choice",
-      options: ["Spouse", "Father", "Mother", "Son", "Daughter", "Other"],
+      options: REL_OPTIONS,
       showWhen: { key: "extraEarner", values: ["Yes"] },
     },
     {
@@ -768,6 +858,21 @@ const HOME_LOAN: FollowUpForm = {
           },
         },
         {
+          key: "titleName",
+          label: "In whose name will the property be bought?",
+          kind: "choice",
+          options: ["My name", "Jointly with the co-applicant", "Another family member", "My firm or company"],
+          showWhen: { key: "homeLoanType", values: [...HL_BUY, "Home Construction Loan"] },
+        },
+        {
+          key: "firstHome",
+          label: "Is this the first residential property in your family?",
+          kind: "choice",
+          options: YES_NO,
+          help: "Some government interest-subsidy schemes depend on this.",
+          showWhen: { key: "homeLoanType", values: HL_BUY },
+        },
+        {
           key: "ownContribution",
           label: "Your own contribution available (savings or down payment)",
           kind: "amount",
@@ -782,6 +887,16 @@ const HOME_LOAN: FollowUpForm = {
               "Home Renovation Loan",
               "Home Extension Loan",
             ],
+          },
+        },
+        {
+          key: "contributionSource",
+          label: "Where will your own contribution come from?",
+          kind: "choice",
+          options: ["Savings", "Fixed deposits", "Shares or mutual funds", "Sale of another property", "PF or insurance", "Other"],
+          showWhen: {
+            key: "homeLoanType",
+            values: [...HL_BUY, "Home Construction Loan", "Home Renovation Loan", "Home Extension Loan"],
           },
         },
       ],
@@ -894,7 +1009,7 @@ const securityStep = (
     },
     {
       key: "propertyKind",
-      label: "Type of property",
+      label: "Nature of the property",
       kind: "choice",
       options: [
         "Residential (flat / house)",
@@ -906,7 +1021,7 @@ const securityStep = (
     },
     {
       key: "propertyUse",
-      label: "How is the property used today?",
+      label: "Present status of the property",
       kind: "choice",
       options: ["Self-occupied or self-used", "Rented out", "Vacant"],
       showWhen: {
@@ -933,15 +1048,21 @@ const securityStep = (
       help: "Lenders differ by city and by locality.",
     },
     {
+      key: "propertyAge",
+      label: "Age of the property",
+      kind: "choice",
+      options: ["Under construction", "Less than 5 years", "5 to 10 years", "10 to 20 years", "More than 20 years"],
+    },
+    {
       key: "propertyValue",
-      label: "Approximate market value of the property",
+      label: "Estimated market value of the property",
       kind: "amount",
       placeholder: rupee,
       help: "A rough figure is fine.",
     },
     {
       key: "ownership",
-      label: "Whose name is the property in?",
+      label: "Title of the property is in whose name?",
       kind: "choice",
       options: [
         "My own name",
@@ -4612,8 +4733,26 @@ const withKind = (form: FollowUpForm): FollowUpForm => {
     steps: [{ ...first, fields: [...lead, LOCATION, ...rest] }, ...form.steps.slice(1)],
   };
 };
-/** Every second form ends with the same questions about other property, rent and a second earner. */
-const withProfile = (form: FollowUpForm): FollowUpForm => ({ ...form, steps: [...form.steps, profileStep()] });
+/** The personal details every bank's form asks for, so the file does not have to be called back for them. */
+const personalStep = (): QuestionStep => ({
+  title: "About you",
+  help: "Banks ask for these on every application form.",
+  fields: [
+    { key: "maritalStatus", label: "Marital status", kind: "choice", options: ["Single", "Married", "Divorced", "Widowed"] },
+    { key: "dependants", label: "Number of people who depend on you financially", kind: "choice", options: ["None", "1", "2", "3", "4 or more"] },
+    {
+      key: "education",
+      label: "Your highest educational qualification",
+      kind: "choice",
+      options: ["Below SSC", "SSC", "Under-graduate", "Graduate", "Post-graduate", "Professional (doctor, CA, CS, engineer)", "Other"],
+    },
+    { key: "residenceType", label: "Your present residence is", kind: "choice", options: ["Self-owned", "Owned by family", "Rented", "Company provided", "Other"] },
+    { key: "yearsAtResidence", label: "Years at the present address", kind: "choice", options: ["Less than 1 year", "1 to 3 years", "3 to 5 years", "5 to 10 years", "More than 10 years"] },
+    { key: "existingCustomer", label: "Do you already have a loan or an account with the lender you prefer?", kind: "text", placeholder: "Name of the bank, or leave blank" },
+  ],
+});
+/** Every second form ends with the same questions about the applicant, other property, rent and a second earner. */
+const withProfile = (form: FollowUpForm): FollowUpForm => ({ ...form, steps: [...form.steps, personalStep(), profileStep()] });
 /**
  * Questions the assistant plan asks that a product's form did not: each is placed straight after an existing question of
  * the same form, so the order still reads naturally. Kept as data so a missing anchor is a warning, not a broken form.
