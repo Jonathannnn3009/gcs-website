@@ -4856,7 +4856,50 @@ const withCommon = (form: FollowUpForm): FollowUpForm => {
   fields.push({ key: "callTime", label: "Best time for our expert to call you", kind: "choice", options: ["Morning (9 am to 12 noon)", "Afternoon (12 noon to 4 pm)", "Evening (4 pm to 8 pm)", "Any time"] });
   return { ...form, steps: [...form.steps, { title: "A few last details", fields }] };
 };
-const FORMS = FOLLOW_UP_FORMS.map(withKind).map(withGaps).map(withProfile).map(withCommon);
+/**
+ * Nothing is asked twice. Where a form carries its own version of a question the shared steps also ask (entity type, years in
+ * business, late payments, rent, a second earner), the duplicate is dropped along with anything that only depended on it; and
+ * a form with no co-applicant question gets the shared one, so the form covers what the banks' forms do.
+ */
+const DROP_IF: Record<string, string[]> = {
+  entityType: ["constitution"],
+  yearsInBusiness: ["vintage"],
+  businessNature: ["nature", "activity"],
+  creditConcern: ["latePayments", "chequeReturns", "adverse", "adverseNote", "consolOverdue"],
+  monthlyRent: ["hasRentalIncome", "rentalProperty", "rentalMonthly"],
+  itrYears: ["audited"],
+  bankStatements: ["accountAge"],
+  coApplicant: ["extraEarner", "extraEarnerRelation", "extraEarnerAge", "extraEarnerWork", "extraEarnerEmployer", "extraEarnerIncome"],
+};
+const withoutRepeats = (form: FollowUpForm): FollowUpForm => {
+  let steps = form.steps;
+  const hasKey = (k: string) => steps.some((st) => st.fields.some((f) => f.key === k));
+  if (!hasKey("coApplicant") && !hasKey("coRelation")) {
+    const at = steps.findIndex((st) => st.title === "More about your finances");
+    steps = [...steps.slice(0, at < 0 ? steps.length : at), coApplicantStep(), ...steps.slice(at < 0 ? steps.length : at)];
+  }
+  const drop = new Set<string>();
+  for (const [kept, dups] of Object.entries(DROP_IF)) if (hasKey(kept)) dups.forEach((d) => drop.add(d));
+  // A field that only appears when a dropped one is answered goes with it.
+  for (let again = true; again; ) {
+    again = false;
+    for (const st of steps) for (const f of st.fields) if (!drop.has(f.key) && f.showWhen && drop.has(f.showWhen.key)) { drop.add(f.key); again = true; }
+  }
+  // The same key twice on one form: keep the first.
+  const seen = new Set<string>();
+  steps = steps
+    .map((st) => ({
+      ...st,
+      fields: st.fields.filter((f) => {
+        if (drop.has(f.key) || seen.has(f.key)) return false;
+        seen.add(f.key);
+        return true;
+      }),
+    }))
+    .filter((st) => st.fields.length > 0);
+  return { ...form, steps };
+};
+const FORMS = FOLLOW_UP_FORMS.map(withKind).map(withGaps).map(withProfile).map(withCommon).map(withoutRepeats);
 
 export const followUpFor = (slug: string | undefined): FollowUpForm | undefined =>
   slug ? FORMS.find((f) => f.slugs.includes(slug)) : undefined;
