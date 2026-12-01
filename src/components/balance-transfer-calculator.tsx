@@ -2,18 +2,19 @@ import { CalcExpertButton } from "@/components/calc-expert-button";
 import { useState, useMemo } from "react";
 import { emi, formatCurrency, formatINR } from "@/lib/finance";
 import { SliderField } from "@/components/slider-field";
+import { TenureField } from "@/components/tenure-field";
 
 export function BalanceTransferCalculator() {
   const [principal, setPrincipal] = useState(4000000);
-  const [remainingYears, setRemainingYears] = useState(15);
+  const [remainingMonths, setRemainingMonths] = useState(180);
   const [currentRate, setCurrentRate] = useState(10.5);
   const [newRate, setNewRate] = useState(8.5);
   const [processingFee, setProcessingFee] = useState(20000);
 
   const result = useMemo(() => {
-    const n = remainingYears * 12;
-    const oldEmi = emi(principal, currentRate, remainingYears);
-    const newEmi = emi(principal, newRate, remainingYears);
+    const n = remainingMonths;
+    const oldEmi = emi(principal, currentRate, remainingMonths / 12);
+    const newEmi = emi(principal, newRate, remainingMonths / 12);
     const monthlySavings = oldEmi - newEmi;
     const oldTotalInterest = oldEmi * n - principal;
     const newTotalInterest = newEmi * n - principal;
@@ -21,7 +22,7 @@ export function BalanceTransferCalculator() {
     const netSavings = grossInterestSaved - processingFee;
     const breakevenMonths = monthlySavings > 0 ? processingFee / monthlySavings : Infinity;
     return { oldEmi, newEmi, monthlySavings, grossInterestSaved, netSavings, breakevenMonths };
-  }, [principal, remainingYears, currentRate, newRate, processingFee]);
+  }, [principal, remainingMonths, currentRate, newRate, processingFee]);
 
   return (
     <div className="glass-card p-6 sm:p-8" id="balance-transfer">
@@ -49,14 +50,11 @@ export function BalanceTransferCalculator() {
             ariaLabel="Outstanding principal"
           />
 
-          <SliderField
+          <TenureField
             label="Remaining Tenure"
-            value={remainingYears}
-            onChange={setRemainingYears}
-            min={1}
-            max={30}
-            step={1}
-            suffix={remainingYears === 1 ? "Year" : "Years"}
+            months={remainingMonths}
+            onChange={setRemainingMonths}
+            maxMonths={360}
             ariaLabel="Remaining tenure"
           />
 
@@ -110,7 +108,10 @@ export function BalanceTransferCalculator() {
               <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 New EMI
               </p>
-              <p key={Math.round(result.newEmi)} className="num-pop mt-1 text-lg font-extrabold text-foreground sm:text-xl">
+              <p
+                key={Math.round(result.newEmi)}
+                className="num-pop mt-1 text-lg font-extrabold text-foreground sm:text-xl"
+              >
                 {formatINR(result.newEmi)}
               </p>
             </div>

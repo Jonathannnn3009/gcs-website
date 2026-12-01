@@ -24,14 +24,15 @@ export function ConsolidationCalculator() {
   ]);
   const [rate, setRate] = useState("14");
   const [years, setYears] = useState("5");
+  const [extraMonths, setExtraMonths] = useState("0");
   const [feePct, setFeePct] = useState("2");
   const [closing, setClosing] = useState("0");
 
   const debts: Debt[] = rows.map((r) => ({ kind: r.kind, outstanding: num(r.outstanding), monthly: num(r.monthly), ...(num(r.monthsLeft) > 0 ? { monthsLeft: num(r.monthsLeft) } : {}) }));
   const result = useMemo(
-    () => consolidate(debts, { ratePct: num(rate), years: Math.max(num(years), 0.5), feePct: num(feePct), closingCharges: num(closing) }),
+    () => consolidate(debts, { ratePct: num(rate), years: Math.max(num(years) * 12 + num(extraMonths), 1) / 12, feePct: num(feePct), closingCharges: num(closing) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, rate, years, feePct, closing],
+    [rows, rate, years, extraMonths, feePct, closing],
   );
   const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const empty = result.outstanding <= 0;
@@ -102,8 +103,11 @@ export function ConsolidationCalculator() {
                 <input inputMode="decimal" className={FIELD} value={rate} onChange={(e) => setRate(e.target.value)} />
               </label>
               <label className="flex flex-col justify-between gap-1 text-[11px] font-semibold text-muted-foreground">
-                Years to repay
-                <input inputMode="decimal" className={FIELD} value={years} onChange={(e) => setYears(e.target.value)} />
+                Time to repay (years, months)
+                <span className="flex items-center gap-1">
+                  <input inputMode="numeric" aria-label="Years to repay" placeholder="Yrs" className={FIELD} value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} />
+                  <input inputMode="numeric" aria-label="Extra months to repay" placeholder="Mos" className={FIELD} value={extraMonths} onChange={(e) => setExtraMonths(e.target.value.replace(/\D/g, ""))} />
+                </span>
               </label>
               <label className="flex flex-col justify-between gap-1 text-[11px] font-semibold text-muted-foreground">
                 Processing fee (%)

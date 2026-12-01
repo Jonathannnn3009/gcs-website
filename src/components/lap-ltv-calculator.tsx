@@ -2,19 +2,20 @@ import { CalcExpertButton } from "@/components/calc-expert-button";
 import { useState, useMemo } from "react";
 import { emi, formatCurrency, formatINR } from "@/lib/finance";
 import { SliderField } from "@/components/slider-field";
+import { TenureField } from "@/components/tenure-field";
 import { useCalcState } from "@/lib/page-lists";
 
 export function LapLtvCalculator() {
   const [propertyValue, setPropertyValue] = useState(10000000);
   const [ltv, setLtv] = useCalcState("ltv", 60);
   const [rate, setRate] = useState(10);
-  const [tenure, setTenure] = useState(15);
+  const [months, setMonths] = useState(180);
 
   const result = useMemo(() => {
     const eligibleLoan = (propertyValue * ltv) / 100;
-    const monthlyEmi = emi(eligibleLoan, rate, tenure);
+    const monthlyEmi = emi(eligibleLoan, rate, months / 12);
     return { eligibleLoan, monthlyEmi };
-  }, [propertyValue, ltv, rate, tenure]);
+  }, [propertyValue, ltv, rate, months]);
 
   return (
     <div className="glass-card p-6 sm:p-8" id="lap-ltv">
@@ -67,14 +68,11 @@ export function LapLtvCalculator() {
               suffix="%"
               ariaLabel="Interest rate"
             />
-            <SliderField
+            <TenureField
               label="Tenure"
-              value={tenure}
-              onChange={setTenure}
-              min={1}
-              max={20}
-              step={1}
-              suffix={tenure === 1 ? "Year" : "Years"}
+              months={months}
+              onChange={setMonths}
+              maxMonths={240}
               ariaLabel="Tenure"
             />
           </div>

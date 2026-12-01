@@ -2,6 +2,7 @@ import { CalcExpertButton } from "@/components/calc-expert-button";
 import { useState, useMemo } from "react";
 import { emi, formatCurrency, formatINR } from "@/lib/finance";
 import { SliderField } from "@/components/slider-field";
+import { TenureField } from "@/components/tenure-field";
 
 type Offer = { label: string; rate: number; fee: number };
 
@@ -13,19 +14,19 @@ const DEFAULT_OFFERS: Offer[] = [
 
 export function LoanComparisonCalculator() {
   const [principal, setPrincipal] = useState(4000000);
-  const [tenure, setTenure] = useState(20);
+  const [months, setMonths] = useState(240);
   const [offers, setOffers] = useState<Offer[]>(DEFAULT_OFFERS);
 
   const rows = useMemo(() => {
     const computed = offers.map((o) => {
-      const monthlyEmi = emi(principal, o.rate, tenure);
-      const totalInterest = monthlyEmi * tenure * 12 - principal;
+      const monthlyEmi = emi(principal, o.rate, months / 12);
+      const totalInterest = monthlyEmi * months - principal;
       const totalCost = totalInterest + o.fee;
       return { ...o, monthlyEmi, totalInterest, totalCost };
     });
     const cheapestCost = Math.min(...computed.map((c) => c.totalCost));
     return computed.map((c) => ({ ...c, isCheapest: c.totalCost === cheapestCost }));
-  }, [offers, principal, tenure]);
+  }, [offers, principal, months]);
 
   const updateOffer = (i: number, field: keyof Offer, value: string | number) => {
     setOffers((prev) => prev.map((o, idx) => (idx === i ? { ...o, [field]: value } : o)));
@@ -55,14 +56,11 @@ export function LoanComparisonCalculator() {
           format={formatCurrency}
           ariaLabel="Loan amount"
         />
-        <SliderField
+        <TenureField
           label="Tenure"
-          value={tenure}
-          onChange={setTenure}
-          min={1}
-          max={30}
-          step={1}
-          suffix={tenure === 1 ? "Year" : "Years"}
+          months={months}
+          onChange={setMonths}
+          maxMonths={360}
           ariaLabel="Tenure"
         />
       </div>
