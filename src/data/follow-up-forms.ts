@@ -50,10 +50,10 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       label: "Type of employer",
       kind: "choice",
       options: [
-        "Government / PSU",
+        "Government or PSU",
         "Listed or MNC company",
         "Private limited company",
-        "Small firm / proprietorship",
+        "Small firm or proprietorship",
         "Other",
       ],
       showWhen: { key: cat, values: ["Salaried"] },
@@ -70,7 +70,7 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       label: "Total work experience, all jobs together",
       kind: "choice",
       options: ["Less than 1 year", "1 to 3 years", "3 to 5 years", "More than 5 years"],
-      showWhen: { key: "yearsInJob", values: ["Less than 1 year"] },
+      showWhen: { key: cat, values: ["Salaried"] },
     },
     {
       key: "designation",
@@ -94,7 +94,7 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       help: "Cash salary is accepted by some lenders, so say it as it is.",
       showWhen: {
         key: "employerType",
-        values: ["Private limited company", "Small firm / proprietorship", "Other"],
+        values: ["Private limited company", "Small firm or proprietorship", "Other"],
       },
     },
     {
@@ -243,7 +243,7 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
     },
     {
       key: "nriAccount",
-      label: "Do you have an NRE / NRO account in India?",
+      label: "Do you have an NRE or NRO account in India?",
       kind: "choice",
       options: YES_NO,
       showWhen: { key: cat, values: ["NRI"] },
@@ -728,7 +728,7 @@ const HOME_LOAN: FollowUpForm = {
             "Ready-to-move flat or house",
             "Under-construction property (builder purchase)",
             "Resale property",
-            "Plot / land",
+            "Plot or land",
             "Self-construction",
           ],
           showWhen: { key: "homeLoanType", values: HL_BUY },
@@ -737,7 +737,7 @@ const HOME_LOAN: FollowUpForm = {
           key: "propertyKind",
           label: "Is it a flat or a house?",
           kind: "choice",
-          options: ["Flat / apartment", "Independent house / villa", "Row house", "Other"],
+          options: ["Flat or apartment", "Independent house or villa", "Row house", "Other"],
           showWhen: {
             key: "purpose",
             values: only(
@@ -758,7 +758,7 @@ const HOME_LOAN: FollowUpForm = {
               "Ready-to-move flat or house",
               "Under-construction property (builder purchase)",
               "Resale property",
-              "Plot / land",
+              "Plot or land",
             ),
           },
         },
@@ -787,19 +787,19 @@ const HOME_LOAN: FollowUpForm = {
           key: "propertyArea",
           label: "Location of the property",
           kind: "text",
-          placeholder: "Area / locality and city",
+          placeholder: "Area or locality and city",
           help: "Lenders differ by city and by locality.",
         },
         {
           key: "builderName",
-          label: "Name of the builder / project",
+          label: "Name of the builder or project",
           kind: "text",
           placeholder: "If you have one in mind",
           showWhen: { key: "purpose", values: ["Under-construction property (builder purchase)"] },
         },
         {
           key: "agreementValue",
-          label: "Agreement value / cost of the property",
+          label: "Agreement value or cost of the property",
           kind: "amount",
           placeholder: rupee,
           help: "A rough figure is fine if it is not final yet.",
@@ -809,13 +809,13 @@ const HOME_LOAN: FollowUpForm = {
               "Ready-to-move flat or house",
               "Under-construction property (builder purchase)",
               "Resale property",
-              "Plot / land",
+              "Plot or land",
             ),
           },
         },
         {
           key: "workCost",
-          label: "Estimated cost of construction / renovation",
+          label: "Estimated cost of construction or renovation",
           kind: "amount",
           placeholder: rupee,
           help: "A rough figure is fine.",
@@ -1012,11 +1012,11 @@ const securityStep = (
       label: "Nature of the property",
       kind: "choice",
       options: [
-        "Residential (flat / house)",
-        "Commercial (shop / office)",
-        "Industrial (factory / warehouse)",
+        "Residential (flat or house)",
+        "Commercial (shop or office)",
+        "Industrial (factory or warehouse)",
         "Mixed-use or specialised property",
-        "Plot / land",
+        "Plot or land",
       ],
     },
     {
@@ -1027,9 +1027,9 @@ const securityStep = (
       showWhen: {
         key: "propertyKind",
         values: only(
-          "Residential (flat / house)",
-          "Commercial (shop / office)",
-          "Industrial (factory / warehouse)",
+          "Residential (flat or house)",
+          "Commercial (shop or office)",
+          "Industrial (factory or warehouse)",
         ),
       },
     },
@@ -1044,7 +1044,7 @@ const securityStep = (
       key: "propertyArea",
       label: "Location of the property",
       kind: "text",
-      placeholder: "Area / locality and city",
+      placeholder: "Area or locality and city",
       help: "Lenders differ by city and by locality.",
     },
     {
@@ -1202,7 +1202,7 @@ const LEASE_RENTAL: FollowUpForm = {
           required: true,
           options: [
             "Office",
-            "Shop / retail space",
+            "Shop or retail space",
             "Warehouse",
             "Mall or multi-tenant building",
             "Educational institute",
@@ -1214,7 +1214,7 @@ const LEASE_RENTAL: FollowUpForm = {
           key: "propertyArea",
           label: "Location of the property",
           kind: "text",
-          placeholder: "Area / locality and city",
+          placeholder: "Area or locality and city",
         },
         {
           key: "leaseRegistered",
@@ -1236,7 +1236,7 @@ const LEASE_RENTAL: FollowUpForm = {
             "A listed or multinational company",
             "A private limited company",
             "A partnership or proprietorship",
-            "Government / PSU",
+            "Government or PSU",
             "More than one tenant",
           ],
         },
@@ -1527,7 +1527,7 @@ const BALANCE_TRANSFER: FollowUpForm = {
           key: "propertyArea",
           label: "Location of the property",
           kind: "text",
-          placeholder: "Area / locality and city",
+          placeholder: "Area or locality and city",
         },
         {
           key: "propertyValue",
@@ -1786,7 +1786,7 @@ const PROJECT_FUNDING: FollowUpForm = {
           key: "projectArea",
           label: "Location of the project",
           kind: "text",
-          placeholder: "Area / locality and city",
+          placeholder: "Area or locality and city",
         },
         {
           key: "stage",
@@ -2321,7 +2321,7 @@ const UNSECURED_DOD: FollowUpForm = {
         { ...natureField(), showWhen: { key: "applicantType", values: ["Self-Employed"] } },
         {
           key: "vintage",
-          label: "Years since the institution / business started",
+          label: "Years since the institution or business started",
           kind: "choice",
           showWhen: { key: "applicantType", values: ["Self-Employed"] },
           options: ["Less than 3 years", "3 to 5 years", "5 to 10 years", "More than 10 years"],
@@ -2805,7 +2805,7 @@ const CGTMSE: FollowUpForm = {
         },
         {
           key: "vintage",
-          label: "Years since the institution / business started",
+          label: "Years since the institution or business started",
           kind: "choice",
           options: [
             "Less than 1 year",
@@ -2912,7 +2912,7 @@ const MACHINE_LOAN: FollowUpForm = {
         },
         {
           key: "vendorName",
-          label: "Name of the vendor / supplier",
+          label: "Name of the vendor or supplier",
           kind: "text",
           placeholder: "Name of the vendor or supplier",
           showWhen: { key: "vendorStatus", values: ["Yes, finalised"] },
@@ -3413,7 +3413,7 @@ const LETTER_OF_CREDIT: FollowUpForm = {
         },
         {
           key: "goods",
-          label: "Goods to be imported / purchased",
+          label: "Goods to be imported or purchased",
           kind: "text",
           placeholder: "e.g. Raw material, machinery, finished goods",
         },
@@ -3855,7 +3855,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
             "Trust",
             "Society",
             "Private limited company",
-            "Section 8 / not-for-profit company",
+            "Section 8 or not-for-profit company",
             "Partnership or LLP",
             "Proprietorship",
             "Other",
@@ -3900,7 +3900,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
         },
         {
           key: "yearsRunning",
-          label: "Years since the institution / business started",
+          label: "Years since the institution or business started",
           kind: "choice",
           options: ["Less than 3 years", "3 to 5 years", "More than 5 years"],
         },
@@ -4014,7 +4014,7 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
           key: "propertyArea",
           label: "Location of the property",
           kind: "text",
-          placeholder: "Area / locality and city",
+          placeholder: "Area or locality and city",
           showWhen: { key: "securityOffered", values: ["Yes, property"] },
         },
         {
@@ -4111,7 +4111,7 @@ const NEW_CAR_LOAN: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment / margin money",
+          label: "Down payment or margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 2,00,000, or 0 if none",
@@ -4168,7 +4168,7 @@ const USED_CAR_LOAN: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment / margin money",
+          label: "Down payment or margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 1,50,000, or 0 if none",
@@ -4327,7 +4327,7 @@ const COMMERCIAL_VEHICLE: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment / margin money",
+          label: "Down payment or margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 5,00,000, or 0 if none",
@@ -4567,7 +4567,7 @@ const CAR_LOAN: FollowUpForm = {
         },
         {
           key: "downPayment",
-          label: "Down payment / margin money",
+          label: "Down payment or margin money",
           kind: "amount",
           allowZero: true,
           placeholder: "e.g. 1,50,000, or 0 if none",
@@ -4852,7 +4852,7 @@ const withCommon = (form: FollowUpForm): FollowUpForm => {
   if (!keys.has("age") && !form.slugs.some((sl) => NO_AGE.includes(sl))) {
     fields.push({ key: "age", label: "Your age (years)", kind: "choice", options: ["Below 25", "25 to 40", "41 to 55", "56 to 65", "Above 65"], help: "Lenders set age limits, so it helps us pick the right ones." });
   }
-  if (!form.slugs.some((sl) => NO_AGE.includes(sl))) fields.push({ key: "employerName", label: "Name of employer / business", kind: "text", placeholder: "As on your papers" });
+  if (!form.slugs.some((sl) => NO_AGE.includes(sl))) fields.push({ key: "employerName", label: "Name of employer or business", kind: "text", placeholder: "As on your papers" });
   fields.push({ key: "callTime", label: "Best time for our expert to call you", kind: "choice", options: ["Morning (9 am to 12 noon)", "Afternoon (12 noon to 4 pm)", "Evening (4 pm to 8 pm)", "Any time"] });
   return { ...form, steps: [...form.steps, { title: "A few last details", fields }] };
 };
@@ -4899,7 +4899,50 @@ const withoutRepeats = (form: FollowUpForm): FollowUpForm => {
     .filter((st) => st.fields.length > 0);
   return { ...form, steps };
 };
-const FORMS = FOLLOW_UP_FORMS.map(withKind).map(withGaps).map(withProfile).map(withCommon).map(withoutRepeats);
+/**
+ * Whatever has an exact answer is typed in, not picked from a range: a lender works from the figure, and the range only
+ * loses it. `hint` is the unit shown in the box.
+ */
+const TYPED: Record<string, string> = {
+  age: "In years, e.g. 38",
+  yearsAtResidence: "In years, e.g. 6",
+  yearsInJob: "In years, e.g. 3",
+  totalExperience: "In years, e.g. 8",
+  yearsInBusiness: "In years, e.g. 7",
+  vintage: "In years, e.g. 5",
+  firmYears: "In years, e.g. 5",
+  yearsRunning: "In years, e.g. 5",
+  yearsAbroad: "In years, e.g. 4",
+  experience: "In years, e.g. 6",
+  propertyAge: "In years, 0 if under construction",
+  leaseRemaining: "In years, e.g. 5",
+  remaining: "In years, e.g. 12",
+  carAge: "In years, e.g. 2",
+  vehicleAge: "In years, e.g. 2",
+  studentAge: "In years, e.g. 21",
+  dependants: "A number, 0 if none",
+  consolLoanCount: "A number, e.g. 3",
+  consolCardCount: "A number, e.g. 2",
+  consolRemaining: "In years, e.g. 3",
+  tenure: "In years, e.g. 15",
+  cibilKnown: "Your 3-digit score, or leave blank",
+  marks: "Percentage, e.g. 72",
+  duration: "In years, e.g. 2",
+  auditedYears: "A number, 0 if none",
+};
+const typedInputs = (form: FollowUpForm): FollowUpForm => ({
+  ...form,
+  steps: form.steps.map((st) => ({
+    ...st,
+    fields: st.fields.map((f) => {
+      const hint = TYPED[f.key];
+      if (!hint || f.kind !== "choice") return f;
+      const { options: _options, ...rest } = f as QuestionField & { options?: string[] };
+      return { ...rest, kind: "text", placeholder: hint } as QuestionField;
+    }),
+  })),
+});
+const FORMS = FOLLOW_UP_FORMS.map(withKind).map(withGaps).map(withProfile).map(withCommon).map(withoutRepeats).map(typedInputs);
 
 export const followUpFor = (slug: string | undefined): FollowUpForm | undefined =>
   slug ? FORMS.find((f) => f.slugs.includes(slug)) : undefined;
