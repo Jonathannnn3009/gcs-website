@@ -10,7 +10,7 @@ export function EligibilityCalculator() {
   const [existingEmi, setExistingEmi] = useState(0);
   const [rate, setRate] = useCalcState("eligRate", 9);
   const [foirPct, setFoirPct] = useCalcState("foir", 50);
-  const [months, setMonths] = useState(240);
+  const [months, setMonths] = useState(0);
 
   const result = useMemo(() => {
     // Income x FOIR gives the most the applicant can pay in EMIs in total; existing EMIs come off that.

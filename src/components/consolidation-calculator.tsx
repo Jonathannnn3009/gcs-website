@@ -23,7 +23,7 @@ export function ConsolidationCalculator() {
     { kind: "Credit card", outstanding: "200000", monthly: "8000", monthsLeft: "30" },
   ]);
   const [rate, setRate] = useState("14");
-  const [years, setYears] = useState("5");
+  const [years, setYears] = useState("0");
   const [extraMonths, setExtraMonths] = useState("0");
   const [feePct, setFeePct] = useState("2");
   const [closing, setClosing] = useState("0");
@@ -35,7 +35,9 @@ export function ConsolidationCalculator() {
     [rows, rate, years, extraMonths, feePct, closing],
   );
   const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  const empty = result.outstanding <= 0;
+  // The time to repay starts at 0 years 0 months: results wait until a tenure is given.
+  const noTenure = num(years) * 12 + num(extraMonths) <= 0;
+  const empty = result.outstanding <= 0 || noTenure;
 
   return (
     <div className="glass-card p-6 sm:p-8" id="consolidation">
@@ -128,7 +130,7 @@ export function ConsolidationCalculator() {
           <div className="relative overflow-hidden rounded-2xl border border-gold/20 panel-light p-6 sm:p-8">
             <div className="absolute top-0 right-0 h-32 w-32 rounded-full bg-gold/10 blur-[50px]" />
             {empty ? (
-              <p className="relative text-sm text-muted-foreground">Enter what you owe to see the comparison.</p>
+              <p className="relative text-sm text-muted-foreground">{result.outstanding <= 0 ? "Enter what you owe to see the comparison." : "Enter the time to repay, in years and months, to see the comparison."}</p>
             ) : (
               <>
                 <div className="relative grid grid-cols-2 gap-4 text-center">

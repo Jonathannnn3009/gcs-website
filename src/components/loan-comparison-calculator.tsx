@@ -14,13 +14,13 @@ const DEFAULT_OFFERS: Offer[] = [
 
 export function LoanComparisonCalculator() {
   const [principal, setPrincipal] = useState(4000000);
-  const [months, setMonths] = useState(240);
+  const [months, setMonths] = useState(0);
   const [offers, setOffers] = useState<Offer[]>(DEFAULT_OFFERS);
 
   const rows = useMemo(() => {
     const computed = offers.map((o) => {
       const monthlyEmi = emi(principal, o.rate, months / 12);
-      const totalInterest = monthlyEmi * months - principal;
+      const totalInterest = months > 0 ? monthlyEmi * months - principal : 0;
       const totalCost = totalInterest + o.fee;
       return { ...o, monthlyEmi, totalInterest, totalCost };
     });

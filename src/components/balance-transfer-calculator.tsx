@@ -6,13 +6,14 @@ import { TenureField } from "@/components/tenure-field";
 
 export function BalanceTransferCalculator() {
   const [principal, setPrincipal] = useState(4000000);
-  const [remainingMonths, setRemainingMonths] = useState(180);
+  const [remainingMonths, setRemainingMonths] = useState(0);
   const [currentRate, setCurrentRate] = useState(10.5);
   const [newRate, setNewRate] = useState(8.5);
   const [processingFee, setProcessingFee] = useState(20000);
 
   const result = useMemo(() => {
     const n = remainingMonths;
+    if (n <= 0) return { oldEmi: 0, newEmi: 0, monthlySavings: 0, grossInterestSaved: 0, netSavings: 0, breakevenMonths: Infinity };
     const oldEmi = emi(principal, currentRate, remainingMonths / 12);
     const newEmi = emi(principal, newRate, remainingMonths / 12);
     const monthlySavings = oldEmi - newEmi;

@@ -9,7 +9,7 @@ export function LapLtvCalculator() {
   const [propertyValue, setPropertyValue] = useState(10000000);
   const [ltv, setLtv] = useCalcState("ltv", 60);
   const [rate, setRate] = useState(10);
-  const [months, setMonths] = useState(180);
+  const [months, setMonths] = useState(0);
 
   const result = useMemo(() => {
     const eligibleLoan = (propertyValue * ltv) / 100;
