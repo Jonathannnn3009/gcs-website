@@ -35,11 +35,12 @@ export function EmiCalculator() {
   useEffect(() => {
     if (!rateTouched.current) setRateValue(defaultEmiRate);
   }, [defaultEmiRate]);
-  const [months, setMonths] = useState(240);
+  const [months, setMonths] = useState(0);
 
   const result = useMemo(() => {
     const r = rate / 12 / 100;
     const n = months;
+    if (n <= 0) return { emi: 0, totalInterest: 0, totalAmount: 0 };
     if (r === 0) {
       const emi = principal / n;
       return { emi, totalInterest: 0, totalAmount: principal };
@@ -50,8 +51,8 @@ export function EmiCalculator() {
     return { emi, totalInterest, totalAmount };
   }, [principal, rate, months]);
 
-  const principalPercent = (principal / result.totalAmount) * 100;
-  const interestPercent = (result.totalInterest / result.totalAmount) * 100;
+  const principalPercent = result.totalAmount > 0 ? (principal / result.totalAmount) * 100 : 0;
+  const interestPercent = result.totalAmount > 0 ? (result.totalInterest / result.totalAmount) * 100 : 0;
 
   // SVG donut chart
   const radius = 70;

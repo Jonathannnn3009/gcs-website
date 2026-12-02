@@ -37,8 +37,8 @@ export function TenureField({
     const n = Number(clean || 0);
     const total = part === "y" ? n * 12 + rest : years * 12 + n;
     // More than 11 months carries into years when the box is left.
-    // Typing 0 years on the way to "0 years 6 months" holds at one month instead of jumping back.
-    if (clean && (part === "y" || n <= 11)) onChange(Math.max(total, 1));
+    // An empty box is zero: the default is 0 years 0 months, and a person can leave it, clear it or change it.
+    if (part === "y" || n <= 11) onChange(Math.max(total, 0));
   };
   const leave = () => {
     if (draft?.part === "m" && Number(draft.text) > 11) onChange(years * 12 + Number(draft.text));
@@ -73,7 +73,7 @@ export function TenureField({
       </div>
       <input
         type="range"
-        min={1}
+        min={0}
         max={maxMonths}
         step={1}
         value={Math.min(months, maxMonths)}
@@ -85,9 +85,10 @@ export function TenureField({
         aria-label={ariaLabel}
         aria-valuetext={tenureText(months)}
       />
+      {months === 0 ? <p className="mt-1 text-xs text-muted-foreground">Enter the tenure in years and months to see the result.</p> : null}
       {showEnds ? (
         <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-          <span>1 Month</span>
+          <span>0</span>
           <span>{maxMonths / 12} Years</span>
         </div>
       ) : null}

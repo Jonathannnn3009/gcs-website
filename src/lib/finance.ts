@@ -4,6 +4,8 @@
 export function emi(principal: number, annualRatePct: number, years: number): number {
   const r = annualRatePct / 12 / 100;
   const n = years * 12;
+  // No tenure yet (the calculators start at 0 years 0 months): no instalment, rather than a division by zero.
+  if (n <= 0) return 0;
   if (r === 0) return principal / n;
   const factor = Math.pow(1 + r, n);
   return (principal * r * factor) / (factor - 1);
