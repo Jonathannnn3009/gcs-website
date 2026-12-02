@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Table2 } from "lucide-react";
 import { formatCurrency, formatINR, moneySaver, type MoneySaverMonth } from "@/lib/finance";
 import { SliderField } from "@/components/slider-field";
+import { TenureField } from "@/components/tenure-field";
 
 const LOAN_PRESETS = [
   { label: "₹30 L", value: 3000000 },
@@ -28,7 +29,7 @@ type ScheduleRow = Omit<MoneySaverMonth, "month"> & { n: number };
 export function MoneySaverCalculator() {
   const [principal, setPrincipal] = useState(5000000);
   const [rate, setRate] = useState(9);
-  const [months, setMonths] = useState(240);
+  const [months, setMonths] = useState(0);
   const [parked, setParked] = useState(500000);
 
   // Money parked beyond the loan itself earns no benefit, so the figure is kept within the loan amount.
@@ -116,17 +117,12 @@ export function MoneySaverCalculator() {
             ariaLabel="ROI (%)"
           />
 
-          <SliderField
-            label="Tenure in months"
-            value={months}
+          <TenureField
+            label="Tenure"
+            months={months}
             onChange={setMonths}
-            min={12}
-            max={360}
-            step={1}
-            suffix="Months"
-            minLabel="12"
-            maxLabel="360"
-            ariaLabel="Tenure in months"
+            maxMonths={360}
+            ariaLabel="Tenure"
           />
 
           <SliderField
