@@ -87,6 +87,47 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       showWhen: { key: cat, values: ["Salaried"] },
     },
     {
+      key: "grossSalary",
+      label: "Monthly gross salary",
+      kind: "amount",
+      placeholder: "e.g. 95,000",
+      showWhen: { key: cat, values: ["Salaried"] },
+    },
+    {
+      key: "workingSince",
+      label: "Working with the current company since (month and year)",
+      kind: "text",
+      placeholder: "e.g. June 2019",
+      showWhen: { key: cat, values: ["Salaried"] },
+    },
+    {
+      key: "previousEmployer",
+      label: "Previous company, if under 2 years in the current one",
+      kind: "text",
+      showWhen: { key: cat, values: ["Salaried"] },
+    },
+    {
+      key: "previousPeriod",
+      label: "Period worked in the previous company",
+      kind: "text",
+      placeholder: "e.g. 2016 to 2019",
+      showWhen: { key: cat, values: ["Salaried"] },
+    },
+    {
+      key: "relievingLetter",
+      label: "Do you have the relieving or experience letter?",
+      kind: "choice",
+      options: ["Yes", "No", "Not applicable"],
+      showWhen: { key: cat, values: ["Salaried"] },
+    },
+    {
+      key: "form16",
+      label: "Do you have Form 16?",
+      kind: "choice",
+      options: YES_NO,
+      showWhen: { key: cat, values: ["Salaried"] },
+    },
+    {
       key: "salaryMode",
       label: "How is the salary paid?",
       kind: "choice",
@@ -133,6 +174,33 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       label: "What the business or profession does, in a few words",
       kind: "text",
       placeholder: "e.g. Trading in electrical goods, Practising doctor, Civil contractor",
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "officeLocation",
+      label: "Business or office location",
+      kind: "text",
+      placeholder: "Area and city",
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "factoryLocation",
+      label: "Factory or unit location, if any",
+      kind: "text",
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "staffCount",
+      label: "Number of staff or workers",
+      kind: "text",
+      placeholder: "A number",
+      showWhen: { key: cat, values: ["Self-Employed"] },
+    },
+    {
+      key: "businessBanks",
+      label: "Business bank accounts (current, CC or OD) and how many",
+      kind: "text",
+      placeholder: "e.g. 2 current accounts, 1 CC",
       showWhen: { key: cat, values: ["Self-Employed"] },
     },
     {
@@ -220,6 +288,12 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
       placeholder: "e.g. 12,00,000",
       showWhen: { key: "itrYears", values: ["1 year", "2 years", "3 years or more"] },
     },
+    ...[
+      { key: "previousTurnover", label: "Turnover of the year before (as per ITR)", kind: "amount" as const, placeholder: rupee },
+      { key: "previousProfit", label: "Net profit of the year before (as per ITR)", kind: "amount" as const, placeholder: rupee },
+      { key: "depreciation", label: "Depreciation shown in the latest ITR", kind: "amount" as const, allowZero: true, placeholder: rupee },
+      { key: "bankInterest", label: "Bank interest paid, as shown in the latest ITR", kind: "amount" as const, allowZero: true, placeholder: rupee },
+    ].map((f) => ({ ...f, showWhen: { key: "itrYears", values: ["1 year", "2 years", "3 years or more"] } })),
     {
       key: "country",
       label: "Country you live and work in",
@@ -266,6 +340,24 @@ const workStep = (cat: string, askType = false): QuestionStep => ({
 });
 
 /** What the applicant already owes and how they have repaid it: asked the same way on every loan. */
+/** A third, fourth and fifth running loan, each asked only if the one before it exists. */
+const extraLoans = (): QuestionField[] =>
+  [3, 4, 5].flatMap((n) => {
+    const own = ["third", "fourth", "fifth"][n - 3]!;
+    const when = { key: n === 3 ? "hasLoan2" : `hasLoan${n - 1}`, values: ["Yes"] };
+    const here = { key: `hasLoan${n}`, values: ["Yes"] };
+    return [
+      { key: `hasLoan${n}`, label: `Is there a ${own} running loan?`, kind: "choice" as const, options: YES_NO, showWhen: when },
+      { key: `loan${n}Bank`, label: `Loan ${n}: bank or NBFC`, kind: "text" as const, showWhen: here },
+      { key: `loan${n}Type`, label: `Loan ${n}: type of loan`, kind: "choice" as const, options: ["Home Loan", "Loan Against Property", "Business Loan", "Personal Loan", "Vehicle Loan", "Overdraft or Cash Credit", "Other"], showWhen: here },
+      { key: `loan${n}Original`, label: `Loan ${n}: original sanctioned amount`, kind: "amount" as const, placeholder: rupee, showWhen: here },
+      { key: `loan${n}Outstanding`, label: `Loan ${n}: present outstanding amount`, kind: "amount" as const, placeholder: rupee, showWhen: here },
+      { key: `loan${n}Emi`, label: `Loan ${n}: monthly EMI`, kind: "amount" as const, allowZero: true, placeholder: "e.g. 25,000", showWhen: here },
+      { key: `loan${n}Roi`, label: `Loan ${n}: rate of interest (%)`, kind: "percent" as const, showWhen: here },
+      { key: `loan${n}Left`, label: `Loan ${n}: balance tenure, and the date it started`, kind: "text" as const, placeholder: "e.g. 6 years left, running since 2021", showWhen: here },
+    ];
+  });
+
 const creditStep = (
   loan: string,
   { apart = false, business = false }: { apart?: boolean; business?: boolean } = {},
@@ -418,6 +510,7 @@ const creditStep = (
       kind: "choice",
       options: ["750 or above", "700 to 749", "650 to 699", "Below 650", "I don't know"],
     },
+    ...extraLoans(),
     {
       key: "creditConcern",
       label: "Is there anything on your credit report that worries you?",
@@ -484,6 +577,23 @@ const creditStep = (
   ],
 });
 
+/** A second and a third co-applicant or earning member, each asked only if the one before exists. */
+const moreCoApplicants = (): QuestionField[] =>
+  [2, 3].flatMap((n) => {
+    const own = n === 2 ? "second" : "third";
+    const when = { key: n === 2 ? "coApplicant" : "hasCoApplicant2", values: ["Yes"] };
+    const here = { key: `hasCoApplicant${n}`, values: ["Yes"] };
+    return [
+      { key: `hasCoApplicant${n}`, label: `Is there a ${own} co-applicant or earning member?`, kind: "choice" as const, options: YES_NO, showWhen: when },
+      { key: `coApplicant${n}Name`, label: `${own[0]!.toUpperCase()}${own.slice(1)} co-applicant's full name`, kind: "text" as const, showWhen: here },
+      { key: `coApplicant${n}Relation`, label: `Relationship of the ${own} co-applicant with you`, kind: "choice" as const, options: REL_OPTIONS, showWhen: here },
+      { key: `coApplicant${n}Age`, label: `Age of the ${own} co-applicant (years)`, kind: "text" as const, placeholder: "In years", showWhen: here },
+      { key: `coApplicant${n}Work`, label: `Occupation of the ${own} co-applicant`, kind: "choice" as const, options: ["Salaried", "Runs a business", "Practises a profession", "Retired, with a pension", "Not earning"], showWhen: here },
+      { key: `coApplicant${n}Company`, label: `Company, or business name of the ${own} co-applicant`, kind: "text" as const, showWhen: here },
+      { key: `coApplicant${n}Income`, label: `Monthly income of the ${own} co-applicant`, kind: "amount" as const, allowZero: true, placeholder: "e.g. 60,000", showWhen: here },
+    ];
+  });
+
 /** Asked last on a form, so it does not interrupt the applicant's own answers: does anyone apply along with them, and who. */
 const coApplicantStep = (): QuestionStep => ({
   title: "Anyone applying with you?",
@@ -535,6 +645,13 @@ const coApplicantStep = (): QuestionStep => ({
       ],
       showWhen: { key: "coApplicant", values: ["Yes"] },
     },
+    ...[
+      { key: "coApplicantAge", label: "Co-applicant's age (years)", kind: "text" as const, placeholder: "In years, e.g. 36" },
+      { key: "coApplicantCompany", label: "Co-applicant's company, or business name", kind: "text" as const },
+      { key: "coApplicantDesignation", label: "Co-applicant's designation, if salaried", kind: "text" as const },
+      { key: "coApplicantSince", label: "Working, or in business, since (month and year)", kind: "text" as const, placeholder: "e.g. June 2018" },
+      { key: "coApplicantGross", label: "Co-applicant's monthly gross salary, if salaried", kind: "amount" as const, placeholder: "e.g. 85,000" },
+    ].map((f) => ({ ...f, showWhen: { key: "coApplicant", values: ["Yes"] } })),
     {
       key: "coApplicantIncome",
       label: "Co-applicant's monthly income (take-home salary, or business income)",
@@ -567,6 +684,7 @@ const coApplicantStep = (): QuestionStep => ({
         ],
       },
     },
+    ...moreCoApplicants(),
   ],
 });
 
@@ -607,6 +725,32 @@ const profileStep = (): QuestionStep => ({
       showWhen: { key: "ownsOtherProperty", values: ["Yes"] },
     },
     {
+      key: "otherPropertyOwner",
+      label: "In whose name is that property?",
+      kind: "choice",
+      options: ["Self", "Spouse", "Jointly with family", "Parent or family member", "My firm or company"],
+      showWhen: { key: "ownsOtherProperty", values: ["Yes"] },
+    },
+    {
+      key: "otherPropertyValue",
+      label: "Approximate market value of that property",
+      kind: "amount",
+      placeholder: rupee,
+      showWhen: { key: "ownsOtherProperty", values: ["Yes"] },
+    },
+    ...[2, 3].flatMap((n): QuestionField[] => {
+      const when = { key: n === 2 ? "ownsOtherProperty" : "hasOtherProperty2", values: ["Yes"] };
+      const here = { key: `hasOtherProperty${n}`, values: ["Yes"] };
+      return [
+        { key: `hasOtherProperty${n}`, label: `Do you own a ${n === 2 ? "second" : "third"} property?`, kind: "choice", options: YES_NO, showWhen: when },
+        { key: `otherProperty${n}Type`, label: `Property ${n + 0}: type`, kind: "choice", options: ["Residential flat", "Shop", "Office", "Commercial", "Industrial", "Plot or land", "Other"], showWhen: here },
+        { key: `otherProperty${n}Location`, label: `Property ${n}: location`, kind: "text", placeholder: "Area or locality", showWhen: here },
+        { key: `otherProperty${n}Use`, label: `Property ${n}: present use`, kind: "choice", options: ["I live in it", "It is rented out", "It is empty"], showWhen: here },
+        { key: `otherProperty${n}Owner`, label: `Property ${n}: in whose name`, kind: "choice", options: ["Self", "Spouse", "Jointly with family", "Parent or family member", "My firm or company"], showWhen: here },
+        { key: `otherProperty${n}Value`, label: `Property ${n}: approximate market value`, kind: "amount", placeholder: rupee, showWhen: here },
+      ];
+    }),
+    {
       key: "hasRentalIncome",
       label: "Do you receive any rent?",
       kind: "choice",
@@ -626,6 +770,30 @@ const profileStep = (): QuestionStep => ({
       placeholder: "e.g. 25,000",
       showWhen: { key: "hasRentalIncome", values: ["Yes"] },
     },
+    {
+      key: "rentalMode",
+      label: "How is that rent received?",
+      kind: "choice",
+      options: ["Bank transfer", "Cheque", "Cash", "Part in cash"],
+      showWhen: { key: "hasRentalIncome", values: ["Yes"] },
+    },
+    {
+      key: "rentalAgreement",
+      label: "Is there a rent agreement?",
+      kind: "choice",
+      options: YES_NO,
+      showWhen: { key: "hasRentalIncome", values: ["Yes"] },
+    },
+    ...[2, 3].flatMap((n): QuestionField[] => {
+      const when = { key: n === 2 ? "hasRentalIncome" : "hasRental2", values: ["Yes"] };
+      const here = { key: `hasRental${n}`, values: ["Yes"] };
+      return [
+        { key: `hasRental${n}`, label: `Is there rent from a ${n === 2 ? "second" : "third"} property?`, kind: "choice", options: YES_NO, showWhen: when },
+        { key: `rental${n}Monthly`, label: `Rent ${n}: received every month`, kind: "amount", placeholder: "e.g. 25,000", showWhen: here },
+        { key: `rental${n}Mode`, label: `Rent ${n}: how it is received`, kind: "choice", options: ["Bank transfer", "Cheque", "Cash", "Part in cash"], showWhen: here },
+        { key: `rental${n}Agreement`, label: `Rent ${n}: is there a rent agreement?`, kind: "choice", options: YES_NO, showWhen: here },
+      ];
+    }),
     {
       key: "extraEarner",
       label: "Is there another earning member whose income should be counted?",
@@ -857,6 +1025,34 @@ const HOME_LOAN: FollowUpForm = {
             values: ["Home Loan Balance Transfer + Top-Up", "Home Loan Top-Up"],
           },
         },
+        ...[
+          { key: "propertyConfig", label: "Configuration of the property", kind: "choice" as const, options: ["1 RK", "1 BHK", "2 BHK", "3 BHK", "4 BHK or more", "Other"] },
+          { key: "areaSqft", label: "Area of the property (sq. ft.)", kind: "text" as const, placeholder: "e.g. 650" },
+          { key: "areaType", label: "Is that area carpet or built-up?", kind: "choice" as const, options: ["Carpet", "Built-up"] },
+          { key: "buildingName", label: "Name of the building", kind: "text" as const },
+          { key: "totalFloors", label: "Total floors in the building or tower", kind: "text" as const, placeholder: "A number" },
+          { key: "flatFloor", label: "On which floor is the flat?", kind: "text" as const, placeholder: "A number" },
+          { key: "tokenPaid", label: "Token amount paid", kind: "amount" as const, allowZero: true, placeholder: "e.g. 1,00,000, or 0" },
+        ].map((f) => ({ ...f, showWhen: { key: "homeLoanType", values: HL_BUY } })),
+        {
+          key: "presentOwner",
+          label: "Present owner(s) of the property",
+          kind: "text",
+          showWhen: { key: "purpose", values: ["Resale property"] },
+        },
+        {
+          key: "possessionDate",
+          label: "Expected possession date (month and year)",
+          kind: "text",
+          placeholder: "e.g. March 2028",
+          showWhen: { key: "purpose", values: ["Under-construction property (builder purchase)"] },
+        },
+        {
+          key: "constructionDone",
+          label: "Construction completed up to (floor, stage or %)",
+          kind: "text",
+          showWhen: { key: "purpose", values: ["Under-construction property (builder purchase)"] },
+        },
         {
           key: "titleName",
           label: "In whose name will the property be bought?",
@@ -1053,6 +1249,8 @@ const securityStep = (
       kind: "choice",
       options: ["Under construction", "Less than 5 years", "5 to 10 years", "10 to 20 years", "More than 20 years"],
     },
+    { key: "areaSqft", label: "Area of the property (sq. ft.)", kind: "text", placeholder: "e.g. 650" },
+    { key: "areaType", label: "Is that area carpet or built-up?", kind: "choice", options: ["Carpet", "Built-up"] },
     {
       key: "propertyValue",
       label: "Estimated market value of the property",
@@ -4751,8 +4949,16 @@ const personalStep = (): QuestionStep => ({
     { key: "existingCustomer", label: "Do you already have a loan or an account with the lender you prefer?", kind: "text", placeholder: "Name of the bank, or leave blank" },
   ],
 });
+/** What the customer expects from the loan, as the banks' own forms ask it. */
+const requirementStep = (): QuestionStep => ({
+  title: "Your loan requirement",
+  fields: [
+    { key: "expectedRate", label: "The interest rate you expect (%)", kind: "percent", help: "Leave blank if you have no figure in mind." },
+    { key: "endUse", label: "A line about what the money is for", kind: "text", placeholder: "e.g. Buying a 2 BHK in Thane, or stock for the shop" },
+  ],
+});
 /** Every second form ends with the same questions about the applicant, other property, rent and a second earner. */
-const withProfile = (form: FollowUpForm): FollowUpForm => ({ ...form, steps: [...form.steps.slice(0, 1), personalStep(), ...form.steps.slice(1), profileStep()] });
+const withProfile = (form: FollowUpForm): FollowUpForm => ({ ...form, steps: [...form.steps.slice(0, 1), personalStep(), requirementStep(), ...form.steps.slice(1), profileStep()] });
 /**
  * Questions the assistant plan asks that a product's form did not: each is placed straight after an existing question of
  * the same form, so the order still reads naturally. Kept as data so a missing anchor is a warning, not a broken form.
@@ -4853,6 +5059,7 @@ const withCommon = (form: FollowUpForm): FollowUpForm => {
     fields.push({ key: "age", label: "Your age (years)", kind: "choice", options: ["Below 25", "25 to 40", "41 to 55", "56 to 65", "Above 65"], help: "Lenders set age limits, so it helps us pick the right ones." });
   }
   if (!form.slugs.some((sl) => NO_AGE.includes(sl))) fields.push({ key: "employerName", label: "Name of employer or business", kind: "text", placeholder: "As on your papers" });
+  fields.push({ key: "consent", label: "Do you confirm the details and consent to sharing and a credit check?", kind: "choice", options: ["Yes, I confirm and consent", "No"], help: "The details given are true, and may be shared with banks and NBFCs, who may check the credit report." });
   fields.push({ key: "callTime", label: "Best time for our expert to call you", kind: "choice", options: ["Morning (9 am to 12 noon)", "Afternoon (12 noon to 4 pm)", "Evening (4 pm to 8 pm)", "Any time"] });
   return { ...form, steps: [...form.steps, { title: "A few last details", fields }] };
 };
