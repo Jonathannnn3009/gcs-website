@@ -513,17 +513,18 @@ const creditStep = (
     ...extraLoans(),
     {
       key: "creditConcern",
-      label: "Is there anything on your credit report that worries you?",
-      kind: "choice",
-      dropdown: true,
+      label: "Is there anything on your credit report that worries you? (tick all that apply)",
+      kind: "multi",
       options: [
         "Nothing that I know of",
         "EMI delay",
+        "EMI bounce",
         "Overdue",
         "Loan settlement",
         "Write-off",
         "Cheque bounce",
         "Credit card overdue",
+        "CIBIL reporting issue",
         "A mistake in the credit report",
         "Other",
       ],
@@ -533,7 +534,7 @@ const creditStep = (
       label: "A line about it, if you can",
       kind: "text",
       placeholder: "What happened, and when",
-      showWhen: { key: "creditConcern", values: ["EMI delay", "Overdue", "Loan settlement", "Write-off", "Cheque bounce", "Credit card overdue", "A mistake in the credit report", "Other"] },
+      showWhen: { key: "creditConcern", values: ["EMI delay", "EMI bounce", "Overdue", "Loan settlement", "Write-off", "Cheque bounce", "Credit card overdue", "CIBIL reporting issue", "A mistake in the credit report", "Other"] },
     },
     {
       key: "appliedElsewhere",
@@ -5092,6 +5093,17 @@ const withoutRepeats = (form: FollowUpForm): FollowUpForm => {
     again = false;
     for (const st of steps) for (const f of st.fields) if (!drop.has(f.key) && f.showWhen && drop.has(f.showWhen.key)) { drop.add(f.key); again = true; }
   }
+  // Where the rent is asked on the property step, how it is received and whether there is an agreement are asked beside it.
+  steps = steps.map((st) => {
+    const at = st.fields.findIndex((f) => f.key === "monthlyRent");
+    if (at < 0) return st;
+    const when = st.fields[at]!.showWhen;
+    const rent: QuestionField[] = [
+      { key: "rentMode", label: "How is that rent received?", kind: "choice", options: ["Bank transfer", "Cheque", "Cash", "Part in cash"], ...(when ? { showWhen: when } : {}) },
+      { key: "rentAgreement", label: "Is there a rent agreement?", kind: "choice", options: YES_NO, ...(when ? { showWhen: when } : {}) },
+    ];
+    return { ...st, fields: [...st.fields.slice(0, at + 1), ...rent, ...st.fields.slice(at + 1)] };
+  });
   // The same key twice on one form: keep the first.
   const seen = new Set<string>();
   steps = steps

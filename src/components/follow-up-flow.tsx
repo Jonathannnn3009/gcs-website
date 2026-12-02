@@ -126,6 +126,8 @@ export function FollowUpFlow({
     if (depth > 5) return false;
     const parent = all.find((x) => x.key === f.showWhen!.key);
     if (parent && !showing(parent, depth + 1)) return false;
+    // A question that depends on a tick-all list shows when any one of the ticked items is listed.
+    if (parent?.kind === "multi") return (answers[f.showWhen.key] ?? "").split(",").some((x) => f.showWhen!.values.includes(x.trim()));
     return f.showWhen.values.includes(answers[f.showWhen.key] ?? "");
   };
   const stepFields = (i: number) => (form.steps[i]?.fields ?? []).filter((f) => showing(f));
