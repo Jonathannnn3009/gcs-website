@@ -57,7 +57,7 @@ export function LapLtvCalculator() {
             ariaLabel="Loan to value percentage"
           />
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-7">
             <SliderField
               label="Interest Rate"
               value={rate}
