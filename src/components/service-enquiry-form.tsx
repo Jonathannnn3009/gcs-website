@@ -187,7 +187,7 @@ export function ServiceEnquiryForm({
                 htmlFor={`${uid}-income-type`}
                 className="block text-[10px] font-bold tracking-[0.18em] text-navy uppercase dark:text-white"
               >
-                You Are (Optional)
+                You Are
               </label>
               <select
                 id={`${uid}-income-type`}
@@ -219,7 +219,7 @@ export function ServiceEnquiryForm({
                   htmlFor={`${uid}-salary`}
                   className="block text-[10px] font-bold tracking-[0.18em] text-navy uppercase dark:text-white"
                 >
-                  {values.incomeType === "Salaried" ? "Salary" : "Income"} (Optional)
+                  {values.incomeType === "Salaried" ? "Salary" : "Income"}
                 </label>
                 <div className="mt-1.5 flex gap-2">
                   <div className="relative min-w-0 flex-1">
@@ -259,7 +259,7 @@ export function ServiceEnquiryForm({
             htmlFor={`${uid}-message`}
             className="block text-[10px] font-bold tracking-[0.18em] text-navy uppercase dark:text-white"
           >
-            Tell Us What You Need (Optional)
+            Tell Us What You Need
           </label>
           <textarea
             id={`${uid}-message`}

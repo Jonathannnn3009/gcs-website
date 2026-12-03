@@ -190,7 +190,7 @@ export function FollowUpFlow({
         (f) =>
           `${f.label}: ${f.kind === "amount" ? "₹" : ""}${saidOther(f) ? `Other (${saidOther(f)})` : answers[f.key]}${f.kind === "percent" ? "%" : ""}`,
       );
-    const detail = ["Detailed assessment (optional second form)", ...lines].join("\n");
+    const detail = ["Detailed assessment (second form)", ...lines].join("\n");
     const answerRows = all
       .filter((f) => showing(f) && (answers[f.key] ?? "").trim() !== "")
       // The CRM refuses the whole set if one label runs past 80 characters or one answer past 500, so keep to its limits.
