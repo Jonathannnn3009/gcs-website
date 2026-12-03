@@ -1110,19 +1110,6 @@ const HOME_LOAN: FollowUpForm = {
       title: "How you would like to repay",
       fields: [
         {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: [
-            "Up to 10 years",
-            "10 to 15 years",
-            "15 to 20 years",
-            "20 to 25 years",
-            "25 to 30 years",
-            "Not sure",
-          ],
-        },
-        {
           key: "timeline",
           label: "When do you need the loan?",
           kind: "choice",
@@ -1333,12 +1320,6 @@ const OVERDRAFT_CHOICE: QuestionField = {
 const repayStep = (tenure: string[], overdraft: boolean): QuestionStep => ({
   title: "How you would like to repay",
   fields: [
-    {
-      key: "tenure",
-      label: "Loan tenure required",
-      kind: "choice",
-      options: tenure,
-    },
     ...(overdraft ? [OVERDRAFT_CHOICE] : []),
     {
       key: "timeline",
@@ -1491,12 +1472,6 @@ const LEASE_RENTAL: FollowUpForm = {
     {
       title: "How you would like to repay",
       fields: [
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: TENURE_5_20,
-        },
         { key: "timeline", label: "When do you need the loan?", kind: "choice", options: TIMELINE },
         {
           key: "purpose",
@@ -2366,12 +2341,6 @@ const BUSINESS_LOAN: FollowUpForm = {
           placeholder: rupee,
           showWhen: { key: "purpose", values: ["Repaying other loans"] },
         },
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
-        },
         { key: "timeline", label: "When do you need the loan?", kind: "choice", options: TIMELINE },
       ],
     },
@@ -2482,12 +2451,6 @@ const MICRO_BUSINESS_LOAN: FollowUpForm = {
           ],
         },
         PURPOSE_OTHER,
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 4 years", "Not sure"],
-        },
         { key: "timeline", label: "When do you need the loan?", kind: "choice", options: TIMELINE },
       ],
     },
@@ -2663,12 +2626,6 @@ const PROFESSIONAL_LOAN: FollowUpForm = {
           kind: "choice",
           options: YES_NO,
           showWhen: { key: "purpose", values: ["Buying equipment"] },
-        },
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 2 years", "2 to 4 years", "4 to 6 years", "6 to 7 years", "Not sure"],
         },
         { key: "timeline", label: "When do you need the loan?", kind: "choice", options: TIMELINE },
       ],
@@ -3054,18 +3011,6 @@ const CGTMSE: FollowUpForm = {
           options: ["Yes", "In process", "No"],
           showWhen: { key: "termFor", values: ["Setting up a new unit", "Expanding the unit"] },
         },
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: [
-            "Up to 3 years",
-            "3 to 5 years",
-            "5 to 7 years",
-            "More than 7 years",
-            "Not sure",
-          ],
-        },
         { key: "timeline", label: "When do you need it?", kind: "choice", options: TIMELINE },
       ],
     },
@@ -3171,12 +3116,6 @@ const MACHINE_LOAN: FollowUpForm = {
       title: "How you would like to repay",
       fields: [
         {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 2 years", "2 to 4 years", "4 to 6 years", "6 to 7 years", "Not sure"],
-        },
-        {
           key: "timeline",
           label: "When do you need the funds?",
           kind: "choice",
@@ -3260,12 +3199,6 @@ const WORKING_CAPITAL_TERM_LOAN: FollowUpForm = {
     {
       title: "How you would like to repay",
       fields: [
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
-        },
         {
           key: "moratorium",
           label: "Would a gap before the EMIs start help you?",
@@ -3833,12 +3766,6 @@ const PERSONAL_LOAN: FollowUpForm = {
           showWhen: { key: "purpose", values: ["Repaying other loans"] },
         },
         {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
-        },
-        {
           key: "timeline",
           label: "When do you need the money?",
           kind: "choice",
@@ -3863,7 +3790,6 @@ const LOAN_CONSOLIDATION: FollowUpForm = {
     {
       title: "Your repayment plan",
       fields: [
-        { key: "tenure", label: "Loan tenure required", kind: "choice", options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"] },
         { key: "timeline", label: "When do you need the money?", kind: "choice", options: TIMELINE },
       ],
     },
@@ -4247,12 +4173,6 @@ const EDUCATION_INFRASTRUCTURE_LOAN: FollowUpForm = {
           placeholder: rupee,
           showWhen: { key: "existingMortgage", values: ["Yes"] },
         },
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 5 years", "5 to 10 years", "10 to 15 years", "Not sure"],
-        },
         { key: "timeline", label: "When do you need the funds?", kind: "choice", options: TIMELINE },
       ],
     },
@@ -4270,12 +4190,6 @@ const carWork = (): QuestionStep[] => [
         label: "In whose name will the car be registered?",
         kind: "choice",
         options: ["My own name", "My spouse", "My company or firm"],
-      },
-      {
-        key: "tenure",
-        label: "Loan tenure required",
-        kind: "choice",
-        options: ["Up to 2 years", "2 to 3 years", "3 to 5 years", "5 to 7 years", "Not sure"],
       },
       {
         key: "emiComfort",
@@ -4474,12 +4388,6 @@ const CAR_REFINANCE: FollowUpForm = {
         },
         PURPOSE_OTHER,
         {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "Not sure"],
-        },
-        {
           key: "timeline",
           label: "When do you need the money?",
           kind: "choice",
@@ -4593,12 +4501,6 @@ const COMMERCIAL_VEHICLE: FollowUpForm = {
     {
       title: "How you would like to repay",
       fields: [
-        {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 2 years", "2 to 4 years", "4 to 5 years", "5 to 7 years", "Not sure"],
-        },
         {
           key: "timeline",
           label: "When do you need the vehicle?",
@@ -4849,12 +4751,6 @@ const CAR_LOAN: FollowUpForm = {
           },
         },
         {
-          key: "tenure",
-          label: "Loan tenure required",
-          kind: "choice",
-          options: ["Up to 2 years", "2 to 3 years", "3 to 5 years", "5 to 7 years", "Not sure"],
-        },
-        {
           key: "emiComfort",
           label: "The monthly EMI you are comfortable with",
           kind: "amount",
@@ -4962,7 +4858,7 @@ const requirementStep = (): QuestionStep => ({
   title: "Your loan requirement",
   fields: [
     { key: "expectedRate", label: "The interest rate you expect (%)", kind: "percent", help: "Leave blank if you have no figure in mind." },
-    { key: "endUse", label: "A line about what the money is for", kind: "text", placeholder: "e.g. Buying a 2 BHK in Thane, or stock for the shop" },
+    { key: "endUse", label: "End use of the loan amount", kind: "text", placeholder: "e.g. Buying a 2 BHK in Thane, or stock for the shop" },
   ],
 });
 /** Every second form ends with the same questions about the applicant, other property, rent and a second earner. */
