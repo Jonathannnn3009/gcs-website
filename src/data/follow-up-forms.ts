@@ -1435,6 +1435,7 @@ const LEASE_RENTAL: FollowUpForm = {
           kind: "choice",
           options: ["Less than 3 years", "3 to 5 years", "5 to 10 years", "More than 10 years"],
         },
+        { key: "leaseExpiry", label: "When does the lease expire?", kind: "text", placeholder: "Month and year, e.g. March 2031" },
         {
           key: "tenantType",
           label: "Who is the tenant?",
@@ -1444,9 +1445,11 @@ const LEASE_RENTAL: FollowUpForm = {
             "A private limited company",
             "A partnership or proprietorship",
             "Government or PSU",
+            "An individual",
             "More than one tenant",
           ],
         },
+        { key: "tenantName", label: "Name of the tenant", kind: "text", placeholder: "Company, office or person" },
         {
           key: "monthlyRent",
           label: "Total rent received every month",
@@ -1459,6 +1462,7 @@ const LEASE_RENTAL: FollowUpForm = {
           kind: "choice",
           options: ["By bank transfer", "By cheque", "In cash"],
         },
+        { key: "rentOwnAccount", label: "Is the rent credited directly into your bank account?", kind: "choice", options: YES_NO },
         {
           key: "rentRecord",
           label: "Has the rent come in on time?",
