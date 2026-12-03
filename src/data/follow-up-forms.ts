@@ -4955,7 +4955,6 @@ const personalStep = (): QuestionStep => ({
     },
     { key: "residenceType", label: "Your present residence is", kind: "choice", options: ["Self-owned", "Owned by family", "Rented", "Company provided", "Other"] },
     { key: "yearsAtResidence", label: "Years at the present address", kind: "choice", options: ["Less than 1 year", "1 to 3 years", "3 to 5 years", "5 to 10 years", "More than 10 years"] },
-    { key: "existingCustomer", label: "Do you already have a loan or an account with the lender you prefer?", kind: "text", placeholder: "Name of the bank, or leave blank" },
   ],
 });
 /** What the customer expects from the loan, as the banks' own forms ask it. */
