@@ -102,6 +102,10 @@ export function FollowUpFlow({
           options: takesOther(f) ? [...f.options.filter((o) => o !== "Other"), "Other"] : f.options,
         }
       : f;
+  // A "Please say what it is" box that only "Other" opens has to be filled in.
+  const mustSay = (f: QuestionField) =>
+    f.kind === "text" && f.showWhen?.values.length === 1 && f.showWhen.values[0] === "Other";
+  const needed = (f: QuestionField) => !!f.required || mustSay(f);
   const saidOther = (f: QuestionField) =>
     takesOther(f) && answers[f.key] === "Other" ? (answers[`${f.key}__other`] ?? "").trim() : "";
 
@@ -149,7 +153,7 @@ export function FollowUpFlow({
   // Why a typed answer cannot be accepted (a figure that is not realistic, say), or null when it is fine.
   const problem = (f: QuestionField): string | null => {
     const typed = (answers[f.key] ?? "").trim();
-    if (f.required && !typed) return "Please answer this";
+    if (needed(f) && !typed) return "Please answer this";
     if (!typed) return null;
     if (f.kind === "amount")
       return amountProblem(digits(typed), fieldAmountBounds(f.key), { allowZero: f.allowZero });
@@ -352,7 +356,7 @@ export function FollowUpFlow({
                       {f.softMin.note}
                     </p>
                   ) : null}
-                  {open && (typed || !f.required) ? (
+                  {open && (typed || !needed(f)) ? (
                     <div className="mt-2 flex items-center gap-4">
                       {typed && f.kind !== "choice" ? (
                         <button
@@ -363,7 +367,7 @@ export function FollowUpFlow({
                           Next question <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       ) : null}
-                      {!f.required ? (
+                      {!needed(f) ? (
                         <button
                           type="button"
                           onClick={() => markDone(f.key)}
