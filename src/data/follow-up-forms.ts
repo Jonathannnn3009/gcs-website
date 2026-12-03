@@ -406,7 +406,7 @@ const creditStep = (
     },
     {
       key: "loan1Type",
-      label: "Type of loan",
+      label: "Existing loan 1: type of loan",
       kind: "choice",
       dropdown: true,
       options: [
@@ -423,21 +423,21 @@ const creditStep = (
     },
     {
       key: "loan1Original",
-      label: "Original sanctioned amount",
+      label: "Existing loan 1: original sanctioned amount",
       kind: "amount",
       placeholder: rupee,
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Outstanding",
-      label: "Present outstanding amount",
+      label: "Existing loan 1: present outstanding amount",
       kind: "amount",
       placeholder: rupee,
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Emi",
-      label: "Monthly EMI",
+      label: "Existing loan 1: monthly EMI",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 25,000",
@@ -445,13 +445,13 @@ const creditStep = (
     },
     {
       key: "loan1Roi",
-      label: "Rate of interest (%)",
+      label: "Existing loan 1: rate of interest (%)",
       kind: "percent",
       showWhen: { key: "hasLoans", values: ["Yes"] },
     },
     {
       key: "loan1Left",
-      label: "Balance tenure, and the date the loan started",
+      label: "Existing loan 1: balance tenure, and the date it started",
       kind: "text",
       placeholder: "e.g. 6 years left, running since 2021",
       showWhen: { key: "hasLoans", values: ["Yes"] },
@@ -465,13 +465,13 @@ const creditStep = (
     },
     {
       key: "loan2Bank",
-      label: "Its bank or NBFC",
+      label: "Existing loan 2: bank or NBFC",
       kind: "text",
       showWhen: { key: "hasLoan2", values: ["Yes"] },
     },
     {
       key: "loan2Type",
-      label: "Type of loan",
+      label: "Existing loan 2: type of loan",
       kind: "choice",
       dropdown: true,
       options: [
@@ -488,14 +488,14 @@ const creditStep = (
     },
     {
       key: "loan2Outstanding",
-      label: "Present outstanding amount",
+      label: "Existing loan 2: present outstanding amount",
       kind: "amount",
       placeholder: rupee,
       showWhen: { key: "hasLoan2", values: ["Yes"] },
     },
     {
       key: "loan2Emi",
-      label: "Monthly EMI",
+      label: "Existing loan 2: monthly EMI",
       kind: "amount",
       allowZero: true,
       placeholder: "e.g. 10,000",
