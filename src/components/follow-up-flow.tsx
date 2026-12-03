@@ -199,7 +199,7 @@ export function FollowUpFlow({
         label: f.label.slice(0, 80),
         value: `${f.kind === "amount" ? "₹" : ""}${saidOther(f) ? `Other (${saidOther(f)})` : answers[f.key]}${f.kind === "percent" ? "%" : ""}`.slice(0, 500),
       }))
-      .slice(0, 80);
+      .slice(0, 200);
     const applicant = answers["applicantType"] || answers["applicantCategory"] || basics.category;
     const income = digits(answers["netSalary"]);
     const extras = {

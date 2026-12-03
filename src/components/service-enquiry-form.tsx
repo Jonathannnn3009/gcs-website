@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { ConsentCheck, consentLine } from "@/components/consent-check";
 import { submitLead } from "@/lib/leads";
 import { amountProblem } from "@/lib/validation";
 import { ThankYouCard } from "@/components/thank-you-card";
@@ -53,7 +54,8 @@ export function ServiceEnquiryForm({
 }: Props) {
   const uid = useId();
   const [values, setValues] = useState<Fields>(empty);
-  const [errors, setErrors] = useState<Partial<Fields>>({});
+  const [errors, setErrors] = useState<Partial<Fields & { consent: string }>>({});
+  const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const set =
@@ -66,7 +68,7 @@ export function ServiceEnquiryForm({
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const next: Partial<Fields> = {};
+    const next: Partial<Fields & { consent: string }> = {};
     if (values.name.trim().length < 2) next.name = "Please enter your name";
     if (!PHONE_RE.test(values.phone.replace(/[\s-]/g, "")))
       next.phone = "Enter a valid 10-digit mobile number";
@@ -87,6 +89,7 @@ export function ServiceEnquiryForm({
               : "That looks too high. Please check the figure (the most we can take is 500 lakh a year)";
       }
     }
+    if (!agreed) next.consent = "Please tick to agree before sending";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -98,11 +101,17 @@ export function ServiceEnquiryForm({
       name: values.name.trim(),
       phone: values.phone.trim(),
       source: "ca-legal-enquiry",
-      detail: [serviceTitle ? `Service: ${serviceTitle}` : "", values.message.trim() ? `Message: ${values.message.trim()}` : "", incomeLine]
+      detail: [
+        serviceTitle ? `Service: ${serviceTitle}` : "",
+        consentLine(),
+        values.message.trim() ? `Message: ${values.message.trim()}` : "",
+        incomeLine,
+      ]
         .filter(Boolean)
         .join("\n"),
     });
     setValues(empty);
+    setAgreed(false);
     setSubmitted(true);
   };
 
@@ -262,6 +271,7 @@ export function ServiceEnquiryForm({
           />
         </div>
       </div>
+      <ConsentCheck checked={agreed} onChange={setAgreed} error={errors.consent} />
       <button
         type="submit"
         className={`group flex w-full items-center justify-center gap-3 rounded-lg bg-navy font-bold text-white ${roomy ? "mt-8 py-4 text-base" : "mt-6 py-3.5 text-sm"} shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-navy-soft`}
