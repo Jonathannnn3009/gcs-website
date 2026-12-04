@@ -2535,6 +2535,9 @@ const ALL_PRODUCTS: Product[] = [...PRODUCTS];
  * Hides loan products staff switched off in the CRM. Edits the PRODUCTS list in place so every
  * page, menu and link that reads it drops them at once; their pages become "not found".
  */
+export const isHiddenProduct = (slug: string) =>
+  ALL_PRODUCTS.some((p) => p.slug === slug) && !PRODUCTS.some((p) => p.slug === slug);
+
 export function setHiddenProducts(hiddenSlugs: string[]) {
   const hidden = new Set(hiddenSlugs);
   PRODUCTS.length = 0;

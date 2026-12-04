@@ -48,7 +48,8 @@ export function useList<T extends ListItem>(key: string, builtIn: T[]): T[] {
       const main = spec.fields.find((f) => f.kind !== "icon");
       return main ? String(item[main.key] ?? "").trim() !== "" : true;
     });
-  return items.length > 0 ? (items as T[]) : builtIn;
+  // Some places on the page only have room for so many.
+  return items.length > 0 ? (items.slice(0, spec.max ?? items.length) as T[]) : builtIn;
 }
 
 /** The built-in items with the CRM's wording laid over them, matched by `idKey`; for lists whose items cannot be added or removed. */
