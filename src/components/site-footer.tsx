@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, MessageCircle, Phone, ArrowRight } from "lucide-react";
 import { CONTACT, SERVICES } from "@/data/site";
-import { PRODUCT_GROUPS, PRODUCTS } from "@/data/products";
+import { isHiddenProduct, PRODUCT_GROUPS } from "@/data/products";
 import { useMorePhones } from "@/lib/public-settings";
 import { FOOTER_EXPLORE, FOOTER_PRODUCTS } from "@/data/page-lists";
 import { useCities, useList } from "@/lib/page-lists";
@@ -9,6 +9,18 @@ import { useCustomPages } from "@/lib/site-content";
 import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { SiteLink } from "@/components/site-link";
 import { useSiteText } from "@/lib/site-content";
+
+// Names that are easy to type, or were used before, for a loan whose address is different.
+const PRODUCT_ALIASES: Record<string, string> = {
+  "cgtmse-funding": "cgtmse",
+  "car-loan": "new-car-loan",
+  "overdraft-facility": "overdraft-limit",
+};
+
+function productLink(to: string) {
+  const [page, slug] = to.split("#");
+  return slug && PRODUCT_ALIASES[slug] ? `${page}#${PRODUCT_ALIASES[slug]}` : to;
+}
 
 export function SiteFooter() {
   const t = useSiteText();
@@ -122,10 +134,9 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {productLinks
-                .filter((s) => {
-                  const slug = String(s["to"]).split("#")[1];
-                  return !slug || PRODUCTS.some((p) => p.slug === slug);
-                })
+                .map((s) => ({ label: s["label"], to: productLink(String(s["to"])) }))
+                // Only a loan that staff have switched off is left out; every other link they add is shown.
+                .filter((s) => !isHiddenProduct(s.to.split("#")[1] ?? ""))
                 .map((s) => (
                   <li key={String(s["to"])}>
                     <SiteLink

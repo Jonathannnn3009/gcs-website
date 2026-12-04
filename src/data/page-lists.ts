@@ -1119,6 +1119,8 @@ export type ListSpec = {
   fields: FieldSpec[];
   /** Items cannot be added or removed (the page is built around a fixed set), only reworded and reordered. */
   fixed?: boolean;
+  /** The most items the page shows. */
+  max?: number;
   items: ListItem[];
 };
 
@@ -1369,7 +1371,8 @@ export const LIST_SPECS: ListSpec[] = [
     key: "footer.explore",
     page: "Menu & footer",
     label: "Footer: Explore links",
-    hint: "The Explore column in the footer.",
+    hint: "The Explore column in the footer. It shows the first 13 links only.",
+    max: 13,
     fields: [T("label", "Name"), T("to", "Page address, e.g. /about")],
     items: FOOTER_EXPLORE,
   },
@@ -1377,7 +1380,8 @@ export const LIST_SPECS: ListSpec[] = [
     key: "footer.products",
     page: "Menu & footer",
     label: "Footer: Loan products",
-    hint: "The Loan Products column in the footer.",
+    hint: "The Loan Products column in the footer. It shows the first 8 links only.",
+    max: 8,
     fields: [T("label", "Name"), T("to", "Page address, e.g. /services#home-loan")],
     items: FOOTER_PRODUCTS,
   },
