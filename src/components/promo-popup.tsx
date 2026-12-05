@@ -3,7 +3,8 @@ import { X } from "lucide-react";
 import {
   PROMO,
   canShow,
-  fetchPromoAd,
+  fetchPromoAds,
+  takeTurn,
   readRecord,
   writeRecord,
   type PromoAd,
@@ -15,43 +16,52 @@ import {
  * away. Closes with the cross, Esc, a click outside, or by itself after 8 seconds.
  */
 export function PromoPopup() {
-  const [ad, setAd] = useState<PromoAd | null>(null);
+  const [ads, setAds] = useState<PromoAd[]>([]);
+  const [ad, setAd] = useState<PromoAd | null>(null); // the one on screen
   const [ready, setReady] = useState(false); // the picture has loaded, so nothing pops up empty
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0); // restarts the countdown bar each time it appears
   const closeBtn = useRef<HTMLButtonElement>(null);
   const returnTo = useRef<Element | null>(null);
 
-  // 1. Ask the CRM what is running today, and load the picture ahead of time.
+  // 1. Ask the CRM what is running today, and load the pictures ahead of time.
   useEffect(() => {
     const ctrl = new AbortController();
-    void fetchPromoAd(ctrl.signal).then((found) => {
-      if (!found || ctrl.signal.aborted) return;
-      setAd(found);
-      const img = new Image();
-      img.onload = () => !ctrl.signal.aborted && setReady(true);
-      img.src = found.imageUrl;
+    void fetchPromoAds(ctrl.signal).then((found) => {
+      if (!found.length || ctrl.signal.aborted) return;
+      setAds(found);
+      let loaded = 0;
+      found.forEach((f) => {
+        const img = new Image();
+        img.onload = () => {
+          loaded += 1;
+          if (loaded === found.length && !ctrl.signal.aborted) setReady(true);
+        };
+        img.src = f.imageUrl;
+      });
     });
     return () => ctrl.abort();
   }, []);
 
   const show = useCallback(
     (force = false) => {
-      if (!ad) return;
+      if (!ads.length) return;
       const now = Date.now();
-      if (!force && !canShow(readRecord(ad.id), now)) return;
+      // The limits count the pop-up as a whole, so more posters do not mean more interruptions.
+      if (!force && !canShow(readRecord("all"), now)) return;
       // A test showing (?promo=test) does not use up the visitor's allowance.
-      if (!force) writeRecord(ad.id, { count: (readRecord(ad.id)?.count ?? 0) + 1, lastAt: now });
+      if (!force) writeRecord("all", { count: (readRecord("all")?.count ?? 0) + 1, lastAt: now });
+      setAd(ads[takeTurn(ads.length)] ?? null);
       returnTo.current = document.activeElement;
       setRound((r) => r + 1);
       setOpen(true);
     },
-    [ad],
+    [ads],
   );
 
   // 2. Triggers: 20 seconds of the tab actually being looked at, and coming back to the tab.
   useEffect(() => {
-    if (!ad || !ready) return;
+    if (!ads.length || !ready) return;
     // `?promo=test` shows it straight away, ignoring the limits, so the team can check a new poster.
     if (new URLSearchParams(window.location.search).get("promo") === "test") {
       const t = window.setTimeout(() => show(true), 800);
@@ -75,7 +85,7 @@ export function PromoPopup() {
       window.clearInterval(tick);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [ad, ready, show]);
+  }, [ads, ready, show]);
 
   const close = useCallback(() => {
     setOpen(false);

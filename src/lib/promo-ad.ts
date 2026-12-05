@@ -14,24 +14,39 @@ export const PROMO = {
 
 export type PromoAd = { id: string; title: string; imageUrl: string; linkUrl: string | null };
 
-/** The poster running today, or null (none scheduled, CRM unreachable, anything odd). */
-export async function fetchPromoAd(signal?: AbortSignal): Promise<PromoAd | null> {
+type CrmAd = { id: string; title: string; imagePath: string; linkUrl: string | null };
+
+function toPromo(ad: CrmAd | null | undefined): PromoAd | null {
+  if (!ad || typeof ad.imagePath !== "string" || !ad.imagePath.startsWith("/public/website-ad/"))
+    return null;
+  // Only ever follow a secure link; anything else is dropped rather than trusted.
+  const linkUrl = ad.linkUrl && /^https:\/\//i.test(ad.linkUrl) ? ad.linkUrl : null;
+  return { id: ad.id, title: ad.title, imageUrl: `${CRM_API}${ad.imagePath}`, linkUrl };
+}
+
+/** The posters running today; empty when none is scheduled or the CRM is unreachable. */
+export async function fetchPromoAds(signal?: AbortSignal): Promise<PromoAd[]> {
   try {
     const res = await fetch(`${CRM_API}/public/website-ad`, {
       signal: signal ?? null,
       headers: { Accept: "application/json" },
     });
-    if (!res.ok) return null;
-    const { ad } = (await res.json()) as {
-      ad: { id: string; title: string; imagePath: string; linkUrl: string | null } | null;
-    };
-    if (!ad || typeof ad.imagePath !== "string" || !ad.imagePath.startsWith("/public/website-ad/"))
-      return null;
-    // Only ever follow a secure link; anything else is dropped rather than trusted.
-    const linkUrl = ad.linkUrl && /^https:\/\//i.test(ad.linkUrl) ? ad.linkUrl : null;
-    return { id: ad.id, title: ad.title, imageUrl: `${CRM_API}${ad.imagePath}`, linkUrl };
+    if (!res.ok) return [];
+    const body = (await res.json()) as { ad: CrmAd | null; ads?: CrmAd[] };
+    return (body.ads ?? [body.ad]).map(toPromo).filter((a): a is PromoAd => a !== null);
   } catch {
-    return null;
+    return [];
+  }
+}
+
+/** Whose turn it is: each call moves on one, and the place is remembered for the next visit. */
+export function takeTurn(count: number): number {
+  try {
+    const turn = Number(localStorage.getItem("gcs-promo-turn")) || 0;
+    localStorage.setItem("gcs-promo-turn", String(turn + 1));
+    return turn % count;
+  } catch {
+    return 0;
   }
 }
 
