@@ -50,7 +50,8 @@ export const CONTACT = {
   hours: "Monday to Saturday · 10:00 AM – 6:00 PM",
   cities: ["Mumbai", "Thane", "Navi Mumbai", "Pune"],
   /** Social media pages; empty until staff add them in the CRM. */
-  social: { facebook: "", instagram: "", linkedin: "", youtube: "", x: "" } as Record<string, string>,
+  // Facebook and Instagram open the account's messages. A link saved in the CRM (Website, Phone, email & address) replaces these.
+  social: { facebook: "https://m.me/maheshnu", instagram: "https://ig.me/m/mghadge1979", linkedin: "", youtube: "", x: "" } as Record<string, string>,
 };
 
 /** Contact details staff change in the CRM (Settings -> Website content). Applied once, at load. */
