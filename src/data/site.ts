@@ -1,6 +1,26 @@
 // The WhatsApp number is the one the assistant answers on (the API number). Calls still go to the office phone below.
 let WHATSAPP_NUMBER = "918828003900";
 
+/**
+ * What a footer icon opens. Instagram and Facebook open the chat with the page, so a visitor can message straight away:
+ * instagram.com/handle (or just the handle) becomes ig.me/m/handle, and facebook.com/page becomes m.me/page.
+ * Other networks, and any link already in chat form, stay as typed.
+ */
+export function socialLink(key: string, raw: string | undefined): string | null {
+  const v = (raw ?? "").trim();
+  if (!v) return null;
+  if (key === "instagram") {
+    const handle = /^@?([\w.]{1,30})$/.exec(v)?.[1] ?? /^https?:\/\/(?:www\.)?instagram\.com\/([\w.]{1,30})\/?(?:[?#].*)?$/i.exec(v)?.[1];
+    if (handle) return `https://ig.me/m/${handle}`;
+  }
+  if (key === "facebook") {
+    const m = /^https?:\/\/(?:www\.|m\.|web\.)?facebook\.com\/(?:profile\.php\?id=(\d+)|([\w.-]+))\/?(?:[?#].*)?$/i.exec(v);
+    const page = m?.[1] ?? (m?.[2] && !/^(pages|people|groups|share|profile\.php)$/i.test(m[2]) ? m[2] : undefined);
+    if (page) return `https://m.me/${page}`;
+  }
+  return /^https?:\/\//i.test(v) ? v : null;
+}
+
 /** Builds a wa.me link pre-filled with a ready-to-send message, so visitors don't land on a blank chat. */
 export function waLink(message?: string): string {
   const defaultMessage =
@@ -61,8 +81,8 @@ export function applyContactInfo(info: SiteInfoContact) {
     CONTACT.whatsappLink = waLink();
   }
   for (const k of ["facebook", "instagram", "linkedin", "youtube", "x"] as const) {
-    const v = info[k]?.trim();
-    if (v && /^https?:\/\//i.test(v)) CONTACT.social[k] = v;
+    const link = socialLink(k, info[k]);
+    if (link) CONTACT.social[k] = link;
   }
   if (info.email?.trim()) CONTACT.email = info.email.trim();
   if (info.hours?.trim()) CONTACT.hours = info.hours.trim();
