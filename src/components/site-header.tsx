@@ -1,3 +1,4 @@
+import { SocialIcons } from "@/components/social-icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
@@ -599,6 +600,10 @@ export function SiteHeader() {
             >
               <Phone className="h-4 w-4 text-gold" /> {CONTACT.phone}
             </a>
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <span className="text-xs font-semibold text-muted-foreground">Follow us</span>
+              <SocialIcons mode="profile" />
+            </div>
           </nav>
         </div>
       )}

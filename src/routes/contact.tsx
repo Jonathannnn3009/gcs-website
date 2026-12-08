@@ -1,3 +1,4 @@
+import { SocialIcons } from "@/components/social-icons";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
@@ -118,6 +119,13 @@ function ContactPage() {
                     </a>
                   ))}
                 </div>
+
+                {(CONTACT.social["instagram"] || CONTACT.social["facebook"]) && (
+                  <div className="relative mt-4 flex items-center gap-3">
+                    <span className="text-[11px] font-bold tracking-wide text-white/70 uppercase">Message us on</span>
+                    <SocialIcons mode="message" tone="dark" />
+                  </div>
+                )}
 
                 <ul className="relative mt-6 space-y-2.5">
                   {BENEFITS.map((b) => (

@@ -1,3 +1,4 @@
+import { SocialIcons } from "@/components/social-icons";
 import { THANK_YOU_STEPS } from "@/data/page-lists";
 import { useList } from "@/lib/page-lists";
 import { Check, MessageCircle, Phone } from "lucide-react";
@@ -67,6 +68,10 @@ export function ThankYouCard({
           >
             <Phone className="h-4 w-4" /> {CONTACT.phone}
           </a>
+        </div>
+        <div className="mt-5 flex items-center justify-center gap-3">
+          <span className="text-xs font-semibold text-muted-foreground">Follow us</span>
+          <SocialIcons mode="profile" />
         </div>
         <p className="mt-4 text-[11px] text-muted-foreground">{CONTACT.hours}</p>
       </div>
