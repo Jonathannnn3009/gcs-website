@@ -6,6 +6,17 @@ let WHATSAPP_NUMBER = "918828003900";
  * instagram.com/handle (or just the handle) becomes ig.me/m/handle, and facebook.com/page becomes m.me/page.
  * Other networks, and any link already in chat form, stay as typed.
  */
+/** The account's own page, for "Follow us": ig.me/m/handle becomes instagram.com/handle, m.me/page becomes facebook.com/page. */
+export function profileLink(key: string, raw: string | undefined): string | null {
+  const v = (raw ?? "").trim();
+  if (!v) return null;
+  const ig = /^https?:\/\/ig\.me\/m\/([\w.]{1,30})\/?$/i.exec(v)?.[1];
+  if (key === "instagram" && ig) return `https://www.instagram.com/${ig}/`;
+  const fb = /^https?:\/\/m\.me\/([\w.-]{1,80})\/?$/i.exec(v)?.[1];
+  if (key === "facebook" && fb) return /^\d+$/.test(fb) ? `https://www.facebook.com/profile.php?id=${fb}` : `https://www.facebook.com/${fb}`;
+  return /^https?:\/\//i.test(v) ? v : null;
+}
+
 export function socialLink(key: string, raw: string | undefined): string | null {
   const v = (raw ?? "").trim();
   if (!v) return null;
