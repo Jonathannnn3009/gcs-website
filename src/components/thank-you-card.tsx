@@ -71,7 +71,7 @@ export function ThankYouCard({
         </div>
         <div className="mt-5 flex items-center justify-center gap-3">
           <span className="text-xs font-semibold text-muted-foreground">Follow us</span>
-          <SocialIcons mode="profile" />
+          <SocialIcons />
         </div>
         <p className="mt-4 text-[11px] text-muted-foreground">{CONTACT.hours}</p>
       </div>

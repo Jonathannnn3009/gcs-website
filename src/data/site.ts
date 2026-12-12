@@ -2,11 +2,9 @@
 let WHATSAPP_NUMBER = "918828003900";
 
 /**
- * What a footer icon opens. Instagram and Facebook open the chat with the page, so a visitor can message straight away:
- * instagram.com/handle (or just the handle) becomes ig.me/m/handle, and facebook.com/page becomes m.me/page.
- * Other networks, and any link already in chat form, stay as typed.
+ * What a social icon opens: the account's own page. A chat link saved earlier (ig.me/m/handle or m.me/page) is turned back into the page itself;
+ * any other link stays as typed.
  */
-/** The account's own page, for "Follow us": ig.me/m/handle becomes instagram.com/handle, m.me/page becomes facebook.com/page. */
 export function profileLink(key: string, raw: string | undefined): string | null {
   const v = (raw ?? "").trim();
   if (!v) return null;
@@ -17,17 +15,13 @@ export function profileLink(key: string, raw: string | undefined): string | null
   return /^https?:\/\//i.test(v) ? v : null;
 }
 
+/** A social link as saved in the CRM, ready to open: an Instagram handle ("@name") becomes the profile page, any web address stays as typed. */
 export function socialLink(key: string, raw: string | undefined): string | null {
   const v = (raw ?? "").trim();
   if (!v) return null;
   if (key === "instagram") {
-    const handle = /^@?([\w.]{1,30})$/.exec(v)?.[1] ?? /^https?:\/\/(?:www\.)?instagram\.com\/([\w.]{1,30})\/?(?:[?#].*)?$/i.exec(v)?.[1];
-    if (handle) return `https://ig.me/m/${handle}`;
-  }
-  if (key === "facebook") {
-    const m = /^https?:\/\/(?:www\.|m\.|web\.)?facebook\.com\/(?:profile\.php\?id=(\d+)|([\w.-]+))\/?(?:[?#].*)?$/i.exec(v);
-    const page = m?.[1] ?? (m?.[2] && !/^(pages|people|groups|share|profile\.php)$/i.test(m[2]) ? m[2] : undefined);
-    if (page) return `https://m.me/${page}`;
+    const handle = /^@([\w.]{1,30})$/.exec(v)?.[1];
+    if (handle) return `https://www.instagram.com/${handle}/`;
   }
   return /^https?:\/\//i.test(v) ? v : null;
 }
@@ -61,8 +55,8 @@ export const CONTACT = {
   hours: "Monday to Saturday · 10:00 AM – 6:00 PM",
   cities: ["Mumbai", "Thane", "Navi Mumbai", "Pune"],
   /** Social media pages; empty until staff add them in the CRM. */
-  // Facebook and Instagram open the account's messages. A link saved in the CRM (Website, Phone, email & address) replaces these.
-  social: { facebook: "https://m.me/maheshnu", instagram: "https://ig.me/m/growth_capital_services", linkedin: "", youtube: "", x: "" } as Record<string, string>,
+  // Facebook and Instagram open the account itself. A link saved in the CRM (Settings, Website content, Contact & CIBIL) replaces these.
+  social: { facebook: "https://www.facebook.com/GCSloans", instagram: "https://www.instagram.com/growth_capital_services/", linkedin: "", youtube: "", x: "" } as Record<string, string>,
 };
 
 /** Contact details staff change in the CRM (Settings -> Website content). Applied once, at load. */
