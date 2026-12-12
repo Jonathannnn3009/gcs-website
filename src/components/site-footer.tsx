@@ -1,3 +1,4 @@
+import { SocialIcons } from "@/components/social-icons";
 import { Link } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, MessageCircle, Phone, ArrowRight } from "lucide-react";
 import { CONTACT, SERVICES } from "@/data/site";
@@ -6,7 +7,6 @@ import { useMorePhones } from "@/lib/public-settings";
 import { FOOTER_EXPLORE, FOOTER_PRODUCTS } from "@/data/page-lists";
 import { useCities, useList } from "@/lib/page-lists";
 import { useCustomPages } from "@/lib/site-content";
-import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { SiteLink } from "@/components/site-link";
 import { useSiteText } from "@/lib/site-content";
 
@@ -64,7 +64,7 @@ export function SiteFooter() {
                 href={CONTACT.whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="grid h-10 w-10 place-items-center rounded-lg bg-[#25D366]/15 text-[#25D366] transition-colors hover:bg-[#25D366]/25"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-[#25D366] text-white transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="WhatsApp"
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -85,28 +85,7 @@ export function SiteFooter() {
               >
                 <Mail className="h-4 w-4" />
               </a>
-              {(
-                [
-                  ["facebook", Facebook, "Facebook"],
-                  ["instagram", Instagram, "Instagram"],
-                  ["linkedin", Linkedin, "LinkedIn"],
-                  ["youtube", Youtube, "YouTube"],
-                  ["x", Twitter, "X"],
-                ] as const
-              ).map(([key, Icon, label]) =>
-                CONTACT.social[key] ? (
-                  <a
-                    key={key}
-                    href={CONTACT.social[key]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="grid h-10 w-10 place-items-center rounded-lg bg-gold/10 text-gold transition-colors hover:bg-gold/20"
-                    aria-label={label}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </a>
-                ) : null,
-              )}
+              <SocialIcons mode="message" inline />
             </div>
           </div>
 
