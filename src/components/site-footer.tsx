@@ -83,7 +83,13 @@ export function SiteFooter() {
                 className="grid h-10 w-10 place-items-center rounded-lg bg-white text-navy transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="Email us"
               >
-                <Mail className="h-4 w-4" />
+                <svg viewBox="0 0 24 18" width="20" height="15" aria-hidden="true">
+                  <path fill="#4285F4" d="M0 16.4V4l5.5 4.1V18H1.6C.7 18 0 17.3 0 16.4Z" />
+                  <path fill="#34A853" d="M18.5 18V8.1L24 4v12.4c0 .9-.7 1.6-1.6 1.6Z" />
+                  <path fill="#EA4335" d="M5.5 8.1V.9L12 5.8 18.5.9v7.2L12 13Z" />
+                  <path fill="#C5221F" d="M0 2.5V4l5.5 4.1V.9L4.7.3C2.7-1.1 0 .3 0 2.5Z" />
+                  <path fill="#FBBC04" d="M18.5.9v7.2L24 4V2.5c0-2.2-2.7-3.6-4.7-2.2Z" />
+                </svg>
               </a>
               <SocialIcons mode="message" inline />
             </div>
