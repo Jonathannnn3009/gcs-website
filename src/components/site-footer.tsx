@@ -73,14 +73,14 @@ export function SiteFooter() {
               </a>
               <a
                 href={CONTACT.phoneHref}
-                className="grid h-10 w-10 place-items-center rounded-lg bg-gold/10 text-gold transition-colors hover:bg-gold/20"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-gold text-navy transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="Call us"
               >
                 <Phone className="h-4 w-4" />
               </a>
               <a
                 href={`mailto:${CONTACT.email}`}
-                className="grid h-10 w-10 place-items-center rounded-lg bg-gold/10 text-gold transition-colors hover:bg-gold/20"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-gold text-navy transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="Email us"
               >
                 <Mail className="h-4 w-4" />
