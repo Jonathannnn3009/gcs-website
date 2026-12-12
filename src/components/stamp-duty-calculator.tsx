@@ -42,7 +42,7 @@ export function StampDutyCalculator() {
 
       <div className="grid gap-8 lg:grid-cols-2 lg:items-stretch">
         <div className="flex flex-col gap-7 lg:justify-evenly">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 items-end gap-4">
             <div>
               <label className="mb-2 block text-sm font-semibold text-foreground">State / UT</label>
               <select

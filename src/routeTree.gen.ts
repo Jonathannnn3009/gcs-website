@@ -15,9 +15,11 @@ import { Route as AiLoanAdvisorRouteImport } from './routes/ai-loan-advisor'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
 import { Route as CibilRouteImport } from './routes/cibil'
 import { Route as CibilAdvisoryRouteImport } from './routes/cibil-advisory'
+import { Route as CompareFacilitiesRouteImport } from './routes/compare-facilities'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CreditScoreEstimatorRouteImport } from './routes/credit-score-estimator'
 import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as LoanConsolidationRouteImport } from './routes/loan-consolidation'
 import { Route as MumbaiRouteImport } from './routes/mumbai'
 import { Route as NaviMumbaiRouteImport } from './routes/navi-mumbai'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -75,6 +77,11 @@ const CibilAdvisoryRoute = CibilAdvisoryRouteImport.update({
   path: '/cibil-advisory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareFacilitiesRoute = CompareFacilitiesRouteImport.update({
+  id: '/compare-facilities',
+  path: '/compare-facilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -88,6 +95,11 @@ const CreditScoreEstimatorRoute = CreditScoreEstimatorRouteImport.update({
 const InsightsRoute = InsightsRouteImport.update({
   id: '/insights',
   path: '/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoanConsolidationRoute = LoanConsolidationRouteImport.update({
+  id: '/loan-consolidation',
+  path: '/loan-consolidation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MumbaiRoute = MumbaiRouteImport.update({
@@ -228,9 +240,11 @@ export interface FileRoutesByFullPath {
   '/case-studies': typeof CaseStudiesRouteWithChildren
   '/cibil': typeof CibilRoute
   '/cibil-advisory': typeof CibilAdvisoryRoute
+  '/compare-facilities': typeof CompareFacilitiesRoute
   '/contact': typeof ContactRoute
   '/credit-score-estimator': typeof CreditScoreEstimatorRoute
   '/insights': typeof InsightsRoute
+  '/loan-consolidation': typeof LoanConsolidationRoute
   '/mumbai': typeof MumbaiRoute
   '/navi-mumbai': typeof NaviMumbaiRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -264,9 +278,11 @@ export interface FileRoutesByTo {
   '/ai-loan-advisor': typeof AiLoanAdvisorRoute
   '/cibil': typeof CibilRoute
   '/cibil-advisory': typeof CibilAdvisoryRoute
+  '/compare-facilities': typeof CompareFacilitiesRoute
   '/contact': typeof ContactRoute
   '/credit-score-estimator': typeof CreditScoreEstimatorRoute
   '/insights': typeof InsightsRoute
+  '/loan-consolidation': typeof LoanConsolidationRoute
   '/mumbai': typeof MumbaiRoute
   '/navi-mumbai': typeof NaviMumbaiRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -301,9 +317,11 @@ export interface FileRoutesById {
   '/case-studies': typeof CaseStudiesRouteWithChildren
   '/cibil': typeof CibilRoute
   '/cibil-advisory': typeof CibilAdvisoryRoute
+  '/compare-facilities': typeof CompareFacilitiesRoute
   '/contact': typeof ContactRoute
   '/credit-score-estimator': typeof CreditScoreEstimatorRoute
   '/insights': typeof InsightsRoute
+  '/loan-consolidation': typeof LoanConsolidationRoute
   '/mumbai': typeof MumbaiRoute
   '/navi-mumbai': typeof NaviMumbaiRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -340,9 +358,11 @@ export interface FileRouteTypes {
     | '/case-studies'
     | '/cibil'
     | '/cibil-advisory'
+    | '/compare-facilities'
     | '/contact'
     | '/credit-score-estimator'
     | '/insights'
+    | '/loan-consolidation'
     | '/mumbai'
     | '/navi-mumbai'
     | '/privacy-policy'
@@ -376,9 +396,11 @@ export interface FileRouteTypes {
     | '/ai-loan-advisor'
     | '/cibil'
     | '/cibil-advisory'
+    | '/compare-facilities'
     | '/contact'
     | '/credit-score-estimator'
     | '/insights'
+    | '/loan-consolidation'
     | '/mumbai'
     | '/navi-mumbai'
     | '/privacy-policy'
@@ -412,9 +434,11 @@ export interface FileRouteTypes {
     | '/case-studies'
     | '/cibil'
     | '/cibil-advisory'
+    | '/compare-facilities'
     | '/contact'
     | '/credit-score-estimator'
     | '/insights'
+    | '/loan-consolidation'
     | '/mumbai'
     | '/navi-mumbai'
     | '/privacy-policy'
@@ -450,9 +474,11 @@ export interface RootRouteChildren {
   CaseStudiesRoute: typeof CaseStudiesRouteWithChildren
   CibilRoute: typeof CibilRoute
   CibilAdvisoryRoute: typeof CibilAdvisoryRoute
+  CompareFacilitiesRoute: typeof CompareFacilitiesRoute
   ContactRoute: typeof ContactRoute
   CreditScoreEstimatorRoute: typeof CreditScoreEstimatorRoute
   InsightsRoute: typeof InsightsRoute
+  LoanConsolidationRoute: typeof LoanConsolidationRoute
   MumbaiRoute: typeof MumbaiRoute
   NaviMumbaiRoute: typeof NaviMumbaiRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -521,6 +547,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CibilAdvisoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare-facilities': {
+      id: '/compare-facilities'
+      path: '/compare-facilities'
+      fullPath: '/compare-facilities'
+      preLoaderRoute: typeof CompareFacilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -540,6 +573,13 @@ declare module '@tanstack/react-router' {
       path: '/insights'
       fullPath: '/insights'
       preLoaderRoute: typeof InsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loan-consolidation': {
+      id: '/loan-consolidation'
+      path: '/loan-consolidation'
+      fullPath: '/loan-consolidation'
+      preLoaderRoute: typeof LoanConsolidationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mumbai': {
@@ -762,9 +802,11 @@ const rootRouteChildren: RootRouteChildren = {
   CaseStudiesRoute: CaseStudiesRouteWithChildren,
   CibilRoute: CibilRoute,
   CibilAdvisoryRoute: CibilAdvisoryRoute,
+  CompareFacilitiesRoute: CompareFacilitiesRoute,
   ContactRoute: ContactRoute,
   CreditScoreEstimatorRoute: CreditScoreEstimatorRoute,
   InsightsRoute: InsightsRoute,
+  LoanConsolidationRoute: LoanConsolidationRoute,
   MumbaiRoute: MumbaiRoute,
   NaviMumbaiRoute: NaviMumbaiRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,

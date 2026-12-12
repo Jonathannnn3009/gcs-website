@@ -91,7 +91,7 @@ const creditBand: Step = {
   key: "credit_band",
   label: "Credit score range",
   question: "Do you know your approximate credit-score range?",
-  hint: "Optional. Please do not type any PAN, Aadhaar or account numbers here.",
+  hint: "Please do not type any PAN, Aadhaar or account numbers here.",
   kind: "choice",
   options: CREDIT_BANDS,
   optional: true,

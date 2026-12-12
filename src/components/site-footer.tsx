@@ -1,14 +1,26 @@
+import { SocialIcons } from "@/components/social-icons";
 import { Link } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, MessageCircle, Phone, ArrowRight } from "lucide-react";
 import { CONTACT, SERVICES } from "@/data/site";
-import { PRODUCT_GROUPS, PRODUCTS } from "@/data/products";
+import { isHiddenProduct, PRODUCT_GROUPS } from "@/data/products";
 import { useMorePhones } from "@/lib/public-settings";
 import { FOOTER_EXPLORE, FOOTER_PRODUCTS } from "@/data/page-lists";
 import { useCities, useList } from "@/lib/page-lists";
 import { useCustomPages } from "@/lib/site-content";
-import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { SiteLink } from "@/components/site-link";
 import { useSiteText } from "@/lib/site-content";
+
+// Names that are easy to type, or were used before, for a loan whose address is different.
+const PRODUCT_ALIASES: Record<string, string> = {
+  "cgtmse-funding": "cgtmse",
+  "car-loan": "new-car-loan",
+  "overdraft-facility": "overdraft-limit",
+};
+
+function productLink(to: string) {
+  const [page, slug] = to.split("#");
+  return slug && PRODUCT_ALIASES[slug] ? `${page}#${PRODUCT_ALIASES[slug]}` : to;
+}
 
 export function SiteFooter() {
   const t = useSiteText();
@@ -52,7 +64,7 @@ export function SiteFooter() {
                 href={CONTACT.whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="grid h-10 w-10 place-items-center rounded-lg bg-[#25D366]/15 text-[#25D366] transition-colors hover:bg-[#25D366]/25"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-[#25D366] text-white transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="WhatsApp"
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -61,40 +73,25 @@ export function SiteFooter() {
               </a>
               <a
                 href={CONTACT.phoneHref}
-                className="grid h-10 w-10 place-items-center rounded-lg bg-gold/10 text-gold transition-colors hover:bg-gold/20"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-gold text-navy transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="Call us"
               >
                 <Phone className="h-4 w-4" />
               </a>
               <a
                 href={`mailto:${CONTACT.email}`}
-                className="grid h-10 w-10 place-items-center rounded-lg bg-gold/10 text-gold transition-colors hover:bg-gold/20"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-white text-navy transition hover:-translate-y-0.5 hover:brightness-110"
                 aria-label="Email us"
               >
-                <Mail className="h-4 w-4" />
+                <svg viewBox="0 0 24 18" width="20" height="15" aria-hidden="true">
+                  <path fill="#4285F4" d="M0 16.4V4l5.5 4.1V18H1.6C.7 18 0 17.3 0 16.4Z" />
+                  <path fill="#34A853" d="M18.5 18V8.1L24 4v12.4c0 .9-.7 1.6-1.6 1.6Z" />
+                  <path fill="#EA4335" d="M5.5 8.1V.9L12 5.8 18.5.9v7.2L12 13Z" />
+                  <path fill="#C5221F" d="M0 2.5V4l5.5 4.1V.9L4.7.3C2.7-1.1 0 .3 0 2.5Z" />
+                  <path fill="#FBBC04" d="M18.5.9v7.2L24 4V2.5c0-2.2-2.7-3.6-4.7-2.2Z" />
+                </svg>
               </a>
-              {(
-                [
-                  ["facebook", Facebook, "Facebook"],
-                  ["instagram", Instagram, "Instagram"],
-                  ["linkedin", Linkedin, "LinkedIn"],
-                  ["youtube", Youtube, "YouTube"],
-                  ["x", Twitter, "X"],
-                ] as const
-              ).map(([key, Icon, label]) =>
-                CONTACT.social[key] ? (
-                  <a
-                    key={key}
-                    href={CONTACT.social[key]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="grid h-10 w-10 place-items-center rounded-lg bg-gold/10 text-gold transition-colors hover:bg-gold/20"
-                    aria-label={label}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </a>
-                ) : null,
-              )}
+              <SocialIcons mode="message" inline />
             </div>
           </div>
 
@@ -122,10 +119,9 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {productLinks
-                .filter((s) => {
-                  const slug = String(s["to"]).split("#")[1];
-                  return !slug || PRODUCTS.some((p) => p.slug === slug);
-                })
+                .map((s) => ({ label: s["label"], to: productLink(String(s["to"])) }))
+                // Only a loan that staff have switched off is left out; every other link they add is shown.
+                .filter((s) => !isHiddenProduct(s.to.split("#")[1] ?? ""))
                 .map((s) => (
                   <li key={String(s["to"])}>
                     <SiteLink

@@ -390,7 +390,7 @@ export function ZoneForm({
               className={fieldClass}
               value={values.email}
               onChange={set("email")}
-              placeholder="Optional"
+              placeholder="you@example.com"
               inputMode="email"
               maxLength={150}
             />
@@ -434,7 +434,7 @@ export function ZoneForm({
         />
         <div>
           <label htmlFor={`${uid}-message`} className={labelClass}>
-            Anything Else (Optional)
+            Anything Else
           </label>
           <textarea
             id={`${uid}-message`}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { ArrowRight, Download } from "lucide-react";
+import { ConsentCheck, consentLine } from "@/components/consent-check";
 import { submitLead } from "@/lib/leads";
 import { resolveChecklistHref, useChecklistDocuments } from "@/lib/checklist-documents";
 import type { ChecklistIntakeField } from "@/data/products";
@@ -102,6 +103,7 @@ export function ChecklistGate({
     />
   );
   const [submitting, setSubmitting] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
     if (presetCategory) {
@@ -145,6 +147,7 @@ export function ChecklistGate({
         if (msg) next[f.key] = msg;
       }
     }
+    if (!agreed) next["consent"] = "Please tick to agree before sending";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -154,6 +157,7 @@ export function ChecklistGate({
       .join("\n");
     const detailParts = [
       `Checklist: ${category ? `${productTitle} — ${said("category", category)}` : productTitle}`,
+      consentLine(),
       intakeDetail,
     ].filter(Boolean);
     await submitLead({
@@ -287,6 +291,7 @@ export function ChecklistGate({
           </div>
         ))}
       </div>
+      <ConsentCheck checked={agreed} onChange={setAgreed} error={errors["consent"]} />
       <button
         type="submit"
         disabled={submitting}

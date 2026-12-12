@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBankRates } from "@/lib/site-content";
 import { SliderField } from "@/components/slider-field";
+import { TenureField } from "@/components/tenure-field";
 
 function formatCurrency(n: number): string {
   if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)} Cr`;
@@ -34,11 +35,12 @@ export function EmiCalculator() {
   useEffect(() => {
     if (!rateTouched.current) setRateValue(defaultEmiRate);
   }, [defaultEmiRate]);
-  const [tenure, setTenure] = useState(20);
+  const [months, setMonths] = useState(0);
 
   const result = useMemo(() => {
     const r = rate / 12 / 100;
-    const n = tenure * 12;
+    const n = months;
+    if (n <= 0) return { emi: 0, totalInterest: 0, totalAmount: 0 };
     if (r === 0) {
       const emi = principal / n;
       return { emi, totalInterest: 0, totalAmount: principal };
@@ -47,10 +49,10 @@ export function EmiCalculator() {
     const totalAmount = emi * n;
     const totalInterest = totalAmount - principal;
     return { emi, totalInterest, totalAmount };
-  }, [principal, rate, tenure]);
+  }, [principal, rate, months]);
 
-  const principalPercent = (principal / result.totalAmount) * 100;
-  const interestPercent = (result.totalInterest / result.totalAmount) * 100;
+  const principalPercent = result.totalAmount > 0 ? (principal / result.totalAmount) * 100 : 0;
+  const interestPercent = result.totalAmount > 0 ? (result.totalInterest / result.totalAmount) * 100 : 0;
 
   // SVG donut chart
   const radius = 70;
@@ -58,8 +60,13 @@ export function EmiCalculator() {
   const principalArc = (principalPercent / 100) * circumference;
   // The ring's centre is small, so a big EMI is shown short (₹1.25 L, ₹1.02 Cr) and the type shrinks to fit what is shown.
   const centreAmount =
-    result.emi >= 10_000_000 ? `₹${(result.emi / 10_000_000).toFixed(2)} Cr` : result.emi >= 100_000 ? `₹${(result.emi / 100_000).toFixed(2)} L` : formatINR(result.emi);
-  const centreSize = centreAmount.length <= 7 ? "text-base" : centreAmount.length <= 8 ? "text-sm" : "text-xs";
+    result.emi >= 10_000_000
+      ? `₹${(result.emi / 10_000_000).toFixed(2)} Cr`
+      : result.emi >= 100_000
+        ? `₹${(result.emi / 100_000).toFixed(2)} L`
+        : formatINR(result.emi);
+  const centreSize =
+    centreAmount.length <= 7 ? "text-base" : centreAmount.length <= 8 ? "text-sm" : "text-xs";
   const interestArc = (interestPercent / 100) * circumference;
 
   return (
@@ -104,17 +111,13 @@ export function EmiCalculator() {
             ariaLabel="Interest rate"
           />
 
-          <SliderField
+          <TenureField
             label="Loan Tenure"
-            value={tenure}
-            onChange={setTenure}
-            min={1}
-            max={30}
-            step={1}
-            suffix={tenure === 1 ? "Year" : "Years"}
-            minLabel="1 Yr"
-            maxLabel="30 Yrs"
-            ariaLabel="Loan tenure in years"
+            months={months}
+            onChange={setMonths}
+            maxMonths={360}
+            ariaLabel="Loan tenure"
+            showEnds
           />
         </div>
 
@@ -184,7 +187,10 @@ export function EmiCalculator() {
                 <defs>
                   <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="color-mix(in srgb, var(--gold) 86%, white)" />
-                    <stop offset="50%" stopColor="color-mix(in srgb, var(--gold-light) 86%, white)" />
+                    <stop
+                      offset="50%"
+                      stopColor="color-mix(in srgb, var(--gold-light) 86%, white)"
+                    />
                     <stop offset="100%" stopColor="color-mix(in srgb, var(--gold) 86%, white)" />
                   </linearGradient>
                 </defs>
@@ -192,7 +198,10 @@ export function EmiCalculator() {
               {/* Center text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-xs font-bold text-muted-foreground uppercase">EMI</span>
-                <span title={formatINR(result.emi)} className={`${centreSize} max-w-[5.2rem] text-center leading-tight font-extrabold whitespace-nowrap text-foreground`}>
+                <span
+                  title={formatINR(result.emi)}
+                  className={`${centreSize} max-w-[5.2rem] text-center leading-tight font-extrabold whitespace-nowrap text-foreground`}
+                >
                   {centreAmount}
                 </span>
                 <span className="text-[10px] text-muted-foreground">per month</span>

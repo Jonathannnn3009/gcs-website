@@ -428,6 +428,7 @@ export const NAV_TOOLS = [
     desc: "Is switching lenders worth it",
     hash: "balance-transfer",
   },
+  { label: "Loan Consolidation", desc: "Combine EMIs and cards: is it worth it", hash: "loan-consolidation" },
   { label: "Loan Comparison", desc: "Compare offers side by side", hash: "loan-comparison" },
   { label: "Loan Prepayment", desc: "Interest savings", hash: "prepayment" },
   { label: "Money Saver", desc: "Interest saved on spare cash", hash: "money-saver" },
@@ -447,6 +448,8 @@ export const FOOTER_EXPLORE = [
   { label: "Our Services", to: "/services" },
   { label: "EMI Calculator", to: "/tools" },
   { label: "Interest Rates", to: "/rates" },
+  { label: "Compare Facilities", to: "/compare-facilities" },
+  { label: "Loan Consolidation", to: "/loan-consolidation" },
   { label: "CIBIL Report", to: "/cibil" },
   { label: "Case Studies", to: "/case-studies" },
   { label: "CA & Legal Services", to: "/ca-legal-services" },
@@ -559,6 +562,15 @@ export const HOME_GOALS = [
   },
   {
     category: "Business & Cash Flow",
+    slug: "loan-consolidation",
+    icon: Wallet,
+    goal: "Combine your EMIs",
+    product: "Loan Consolidation",
+    line: "Bring several personal loans and credit-card dues together and see if one repayment suits you.",
+    featured: "",
+  },
+  {
+    category: "Business & Cash Flow",
     slug: "business-loan",
     icon: Briefcase,
     goal: "Grow your business",
@@ -599,6 +611,7 @@ export const TOOLS_CARDS = [
   { id: "emi", label: "EMI Calculator", sub: "Monthly payment" },
   { id: "eligibility", label: "Loan Eligibility", sub: "Maximum loan amount" },
   { id: "balance-transfer", label: "Loan Balance Transfer", sub: "Is switching lenders worth it" },
+  { id: "loan-consolidation", label: "Loan Consolidation", sub: "Combine EMIs and cards: is it worth it" },
   { id: "loan-comparison", label: "Loan Comparison", sub: "Compare offers side by side" },
   { id: "prepayment", label: "Loan Prepayment", sub: "Interest savings" },
   { id: "money-saver", label: "Money Saver", sub: "Interest saved on spare cash" },
@@ -1106,6 +1119,8 @@ export type ListSpec = {
   fields: FieldSpec[];
   /** Items cannot be added or removed (the page is built around a fixed set), only reworded and reordered. */
   fixed?: boolean;
+  /** The most items the page shows. */
+  max?: number;
   items: ListItem[];
 };
 
@@ -1356,7 +1371,8 @@ export const LIST_SPECS: ListSpec[] = [
     key: "footer.explore",
     page: "Menu & footer",
     label: "Footer: Explore links",
-    hint: "The Explore column in the footer.",
+    hint: "The Explore column in the footer. It shows the first 13 links only.",
+    max: 13,
     fields: [T("label", "Name"), T("to", "Page address, e.g. /about")],
     items: FOOTER_EXPLORE,
   },
@@ -1364,7 +1380,8 @@ export const LIST_SPECS: ListSpec[] = [
     key: "footer.products",
     page: "Menu & footer",
     label: "Footer: Loan products",
-    hint: "The Loan Products column in the footer.",
+    hint: "The Loan Products column in the footer. It shows the first 8 links only.",
+    max: 8,
     fields: [T("label", "Name"), T("to", "Page address, e.g. /services#home-loan")],
     items: FOOTER_PRODUCTS,
   },

@@ -99,7 +99,7 @@ function FreelancerPage() {
             intro={t("form.intro")}
             orgLabel="What you do today"
             orgPlaceholder="e.g. Homemaker, B.Com student, retired banker"
-            messagePlaceholder="How many people do you think you could help in a month? (optional)"
+            messagePlaceholder="How many people do you think you could help in a month?"
             cta={t("form.button")}
             thanks={t("form.thanks")}
           />

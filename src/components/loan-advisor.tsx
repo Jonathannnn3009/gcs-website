@@ -530,7 +530,7 @@ export function LoanAdvisor() {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="adv-email" className={`${labelCls} text-white`}>
-                  Email (optional)
+                  Email
                 </label>
                 <input
                   id="adv-email"

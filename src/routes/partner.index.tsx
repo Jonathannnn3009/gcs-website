@@ -215,7 +215,7 @@ function PartnerForm() {
               className={fieldClass}
               value={values.email}
               onChange={set("email")}
-              placeholder="Optional"
+              placeholder="you@example.com"
               inputMode="email"
               maxLength={150}
             />
@@ -254,7 +254,7 @@ function PartnerForm() {
             htmlFor={`${uid}-message`}
             className="block text-[10px] font-bold tracking-[0.18em] text-navy uppercase dark:text-white"
           >
-            Anything Else (Optional)
+            Anything Else
           </label>
           <textarea
             id={`${uid}-message`}

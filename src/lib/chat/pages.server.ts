@@ -13,7 +13,7 @@ export const SITE_PAGES: { path: string; about: string }[] = [
   { path: "/", about: "Home page: what GCS does, how it works, partner banks, client stories" },
   { path: "/about", about: "About GCS: story, team, values" },
   { path: "/why-us", about: "Why choose GCS" },
-  { path: "/track-application", about: "Track Application: clients enter their mobile number and GCS ID, partners enter their mobile number and partner GCS ID and sign in, and anyone without a GCS ID can confirm their mobile number with a code to have it sent by SMS" },
+  { path: "/track-application", about: "Track Application: clients enter their GCS ID (application or lead number), then confirm with their access code or a code emailed to them; partners enter their Partner ID, then confirm with their password or a code emailed to them; anyone without an ID can confirm their mobile number with a code to have it sent" },
   { path: "/contact", about: "Contact details, enquiry form and common questions" },
   { path: "/services", about: "All loan products by group" },
   { path: "/rates", about: "Indicative interest rates by loan" },

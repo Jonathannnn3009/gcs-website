@@ -1,3 +1,4 @@
+import { SocialIcons } from "@/components/social-icons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AboutTabs } from "@/components/about-tabs";
 import { ArrowRight, ArrowUpRight, Eye, Landmark, SlidersHorizontal, UserCheck, Zap } from "lucide-react";
@@ -338,6 +339,10 @@ function AboutPage() {
                   >
                     {t("promise.secondary")}
                   </a>
+                </div>
+                <div className="mt-6 flex items-center justify-center gap-3">
+                  <span className="text-xs font-semibold tracking-wide text-white/60 uppercase">Follow us</span>
+                  <SocialIcons mode="profile" />
                 </div>
               </div>
             </div>

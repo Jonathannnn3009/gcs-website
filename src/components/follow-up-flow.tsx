@@ -102,6 +102,10 @@ export function FollowUpFlow({
           options: takesOther(f) ? [...f.options.filter((o) => o !== "Other"), "Other"] : f.options,
         }
       : f;
+  // A "Please say what it is" box that only "Other" opens has to be filled in.
+  const mustSay = (f: QuestionField) =>
+    f.kind === "text" && f.showWhen?.values.length === 1 && f.showWhen.values[0] === "Other";
+  const needed = (f: QuestionField) => !!f.required || mustSay(f);
   const saidOther = (f: QuestionField) =>
     takesOther(f) && answers[f.key] === "Other" ? (answers[`${f.key}__other`] ?? "").trim() : "";
 
@@ -126,6 +130,8 @@ export function FollowUpFlow({
     if (depth > 5) return false;
     const parent = all.find((x) => x.key === f.showWhen!.key);
     if (parent && !showing(parent, depth + 1)) return false;
+    // A question that depends on a tick-all list shows when any one of the ticked items is listed.
+    if (parent?.kind === "multi") return (answers[f.showWhen.key] ?? "").split(",").some((x) => f.showWhen!.values.includes(x.trim()));
     return f.showWhen.values.includes(answers[f.showWhen.key] ?? "");
   };
   const stepFields = (i: number) => (form.steps[i]?.fields ?? []).filter((f) => showing(f));
@@ -147,7 +153,7 @@ export function FollowUpFlow({
   // Why a typed answer cannot be accepted (a figure that is not realistic, say), or null when it is fine.
   const problem = (f: QuestionField): string | null => {
     const typed = (answers[f.key] ?? "").trim();
-    if (f.required && !typed) return "Please answer this";
+    if (needed(f) && !typed) return "Please answer this";
     if (!typed) return null;
     if (f.kind === "amount")
       return amountProblem(digits(typed), fieldAmountBounds(f.key), { allowZero: f.allowZero });
@@ -184,7 +190,7 @@ export function FollowUpFlow({
         (f) =>
           `${f.label}: ${f.kind === "amount" ? "₹" : ""}${saidOther(f) ? `Other (${saidOther(f)})` : answers[f.key]}${f.kind === "percent" ? "%" : ""}`,
       );
-    const detail = ["Detailed assessment (optional second form)", ...lines].join("\n");
+    const detail = ["Detailed assessment (second form)", ...lines].join("\n");
     const answerRows = all
       .filter((f) => showing(f) && (answers[f.key] ?? "").trim() !== "")
       // The CRM refuses the whole set if one label runs past 80 characters or one answer past 500, so keep to its limits.
@@ -193,7 +199,7 @@ export function FollowUpFlow({
         label: f.label.slice(0, 80),
         value: `${f.kind === "amount" ? "₹" : ""}${saidOther(f) ? `Other (${saidOther(f)})` : answers[f.key]}${f.kind === "percent" ? "%" : ""}`.slice(0, 500),
       }))
-      .slice(0, 80);
+      .slice(0, 200);
     const applicant = answers["applicantType"] || answers["applicantCategory"] || basics.category;
     const income = digits(answers["netSalary"]);
     const extras = {
@@ -350,7 +356,7 @@ export function FollowUpFlow({
                       {f.softMin.note}
                     </p>
                   ) : null}
-                  {open && (typed || !f.required) ? (
+                  {open && (typed || !needed(f)) ? (
                     <div className="mt-2 flex items-center gap-4">
                       {typed && f.kind !== "choice" ? (
                         <button
@@ -361,7 +367,7 @@ export function FollowUpFlow({
                           Next question <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       ) : null}
-                      {!f.required ? (
+                      {!needed(f) ? (
                         <button
                           type="button"
                           onClick={() => markDone(f.key)}

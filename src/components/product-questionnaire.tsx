@@ -179,7 +179,7 @@ export function ProductQuestionnaire({
           </div>
           <div>
             <label htmlFor="q-email" className={labelCls}>
-              Email (optional)
+              Email
             </label>
             <input id="q-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={160} className={field} />
             {errors["email"] ? <p className="mt-1 text-xs text-destructive">{errors["email"]}</p> : null}

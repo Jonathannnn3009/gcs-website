@@ -2,6 +2,7 @@ import { CalcExpertButton } from "@/components/calc-expert-button";
 import { useState, useMemo } from "react";
 import { formatCurrency, principalFromEmi } from "@/lib/finance";
 import { SliderField } from "@/components/slider-field";
+import { TenureField } from "@/components/tenure-field";
 import { useCalcState } from "@/lib/page-lists";
 
 export function EligibilityCalculator() {
@@ -9,15 +10,15 @@ export function EligibilityCalculator() {
   const [existingEmi, setExistingEmi] = useState(0);
   const [rate, setRate] = useCalcState("eligRate", 9);
   const [foirPct, setFoirPct] = useCalcState("foir", 50);
-  const [tenure, setTenure] = useState(20);
+  const [months, setMonths] = useState(0);
 
   const result = useMemo(() => {
     // Income x FOIR gives the most the applicant can pay in EMIs in total; existing EMIs come off that.
     const totalEmi = monthlyIncome * (foirPct / 100);
     const maxEmi = totalEmi - existingEmi;
     if (maxEmi <= 0) return { maxLoan: 0, maxEmi: 0, totalEmi };
-    return { maxLoan: principalFromEmi(maxEmi, rate, tenure), maxEmi, totalEmi };
-  }, [monthlyIncome, existingEmi, rate, tenure, foirPct]);
+    return { maxLoan: principalFromEmi(maxEmi, rate, months / 12), maxEmi, totalEmi };
+  }, [monthlyIncome, existingEmi, rate, months, foirPct]);
 
   return (
     <div className="glass-card p-6 sm:p-8">
@@ -86,17 +87,13 @@ export function EligibilityCalculator() {
             ariaLabel="Interest rate"
           />
 
-          <SliderField
+          <TenureField
             label="Preferred Tenure"
-            value={tenure}
-            onChange={setTenure}
-            min={1}
-            max={30}
-            step={1}
-            suffix={tenure === 1 ? "Year" : "Years"}
-            minLabel="1 Year"
-            maxLabel="30 Years"
+            months={months}
+            onChange={setMonths}
+            maxMonths={360}
             ariaLabel="Tenure"
+            showEnds
           />
         </div>
 
@@ -143,7 +140,9 @@ export function EligibilityCalculator() {
               </div>
             </div>
             <p className="relative mt-5 text-[11px] text-muted-foreground">
-              FOIR (Fixed Obligation to Income Ratio) of {foirPct}% sets the most you can pay in EMIs in total. Your existing EMIs are subtracted from that to find what is left for the new loan. Each lender sets its own limit, so actual eligibility may vary.
+              FOIR (Fixed Obligation to Income Ratio) of {foirPct}% sets the most you can pay in
+              EMIs in total. Your existing EMIs are subtracted from that to find what is left for
+              the new loan. Each lender sets its own limit, so actual eligibility may vary.
             </p>
           </div>
           <CalcExpertButton />

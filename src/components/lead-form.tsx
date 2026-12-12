@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { CONTACT, SERVICES } from "@/data/site";
 import { APPLICANT_CATEGORY_LABELS, PRODUCTS, SERVICE_FEE_SLUGS } from "@/data/products";
+import { ConsentCheck, consentLine } from "@/components/consent-check";
 import { submitLead, submitLeadForFollowUp, type FollowUpPass } from "@/lib/leads";
 import { followUpFor } from "@/data/follow-up-forms";
 import { FollowUpFlow } from "@/components/follow-up-flow";
@@ -36,6 +37,7 @@ const YOU_ARE_LOANS = new Set([
   "letter-of-credit",
   "bill-discounting",
   "personal-loan",
+  "loan-consolidation",
   "education-loan",
   "education-infrastructure-loan",
   "new-car-loan",
@@ -204,7 +206,8 @@ export function LeadForm({
         : "",
   };
   const [values, setValues] = useState<Fields>(initial);
-  const [errors, setErrors] = useState<Partial<Fields>>({});
+  const [errors, setErrors] = useState<Partial<Fields & { consent: string }>>({});
+  const [agreed, setAgreed] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // After a loan with a detailed second form is submitted, that form replaces this one.
@@ -234,7 +237,7 @@ export function LeadForm({
     setValues((v) => ({ ...v, loanAmount: formatIndianAmount(e.target.value) }));
 
   const validate = () => {
-    const next: Partial<Fields> = {};
+    const next: Partial<Fields & { consent: string }> = {};
     if (values.name.trim().length < 2) next.name = "Please enter your full name";
     if (!PHONE_RE.test(values.phone.replace(/[\s-]/g, "")))
       next.phone = "Please match the requested format — a 10-digit mobile number";
@@ -259,6 +262,7 @@ export function LeadForm({
     if (!values.city) next.city = "Select your city";
     else if (values.city === "Other" && !values.cityOther.trim())
       next.city = "Please enter your city";
+    if (!agreed) next.consent = "Please tick to agree before sending";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -277,7 +281,7 @@ export function LeadForm({
       pageSlug && PRODUCTS.some((p) => p.slug === pageSlug) ? pageSlug : undefined;
     const loanType = values.loanType === "Other" ? values.loanTypeOther.trim() : values.loanType;
     const city = values.city === "Other" ? values.cityOther.trim() : values.city;
-    const detail = [
+    const about = [
       `Loan type: ${loanType}`,
       values.applicantCategory
         ? `Applicant: ${values.applicantCategory === "Other" ? `Other (${values.categoryOther.trim()})` : values.applicantCategory}`
@@ -285,6 +289,7 @@ export function LeadForm({
     ]
       .filter(Boolean)
       .join(", ");
+    const detail = `${about}\n${consentLine()}`;
 
     setSubmitting(true);
     const lead = {
@@ -314,6 +319,7 @@ export function LeadForm({
     setSubmitting(false);
 
     setValues(initial);
+    setAgreed(false);
     setErrors({});
     setShowToast(true);
   };
@@ -537,6 +543,8 @@ export function LeadForm({
               </div>
             </Field>
           </div>
+
+          <ConsentCheck checked={agreed} onChange={setAgreed} error={errors.consent} />
 
           <button
             type="submit"
