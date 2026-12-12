@@ -342,7 +342,7 @@ function AboutPage() {
                 </div>
                 <div className="mt-6 flex items-center justify-center gap-3">
                   <span className="text-xs font-semibold tracking-wide text-white/60 uppercase">Follow us</span>
-                  <SocialIcons mode="profile" />
+                  <SocialIcons />
                 </div>
               </div>
             </div>

@@ -602,7 +602,7 @@ export function SiteHeader() {
             </a>
             <div className="mt-4 flex items-center justify-center gap-3">
               <span className="text-xs font-semibold text-muted-foreground">Follow us</span>
-              <SocialIcons mode="profile" />
+              <SocialIcons />
             </div>
           </nav>
         </div>

@@ -91,7 +91,7 @@ export function SiteFooter() {
                   <path fill="#FBBC04" d="M18.5.9v7.2L24 4V2.5c0-2.2-2.7-3.6-4.7-2.2Z" />
                 </svg>
               </a>
-              <SocialIcons mode="message" inline />
+              <SocialIcons inline />
             </div>
           </div>
 

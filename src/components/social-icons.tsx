@@ -27,18 +27,15 @@ const NETWORKS = [
   ["x", Twitter, "X"],
 ] as const;
 
-/**
- * Social icons in their brand colours, only for the networks that have a link. "profile" opens the account itself (for Follow us);
- * "message" opens the chat with it (Instagram and Facebook), as the footer does.
- */
-export function SocialIcons({ mode, className = "", inline = false }: { mode: "profile" | "message"; className?: string; /** Sit directly in the surrounding row instead of in a row of their own. */ inline?: boolean }) {
+/** Social icons in their brand colours, only for the networks that have a link. Each opens the account itself. */
+export function SocialIcons({ className = "", inline = false }: { className?: string; /** Sit directly in the surrounding row instead of in a row of their own. */ inline?: boolean }) {
   const items = NETWORKS.flatMap(([key, Icon, label]) => {
-    const href = mode === "profile" ? profileLink(key, CONTACT.social[key]) : CONTACT.social[key];
+    const href = profileLink(key, CONTACT.social[key]);
     return href ? [{ key, Icon, label, href }] : [];
   });
   if (!items.length) return null;
   const links = items.map(({ key, Icon, label, href }) => (
-    <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={mode === "message" && (key === "instagram" || key === "facebook") ? `Message us on ${label}` : `${label}, follow us`} className={`grid h-10 w-10 place-items-center rounded-lg text-white transition hover:-translate-y-0.5 hover:brightness-110 ${BRAND[key]}`}>
+    <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}, follow us`} className={`grid h-10 w-10 place-items-center rounded-lg text-white transition hover:-translate-y-0.5 hover:brightness-110 ${BRAND[key]}`}>
       <Icon className="h-5 w-5" />
     </a>
   ));

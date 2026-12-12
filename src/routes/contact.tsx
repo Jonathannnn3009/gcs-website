@@ -122,8 +122,8 @@ function ContactPage() {
 
                 {(CONTACT.social["instagram"] || CONTACT.social["facebook"]) && (
                   <div className="relative mt-4 flex items-center gap-3">
-                    <span className="text-[11px] font-bold tracking-wide text-white/70 uppercase">Message us on</span>
-                    <SocialIcons mode="message" />
+                    <span className="text-[11px] font-bold tracking-wide text-white/70 uppercase">Follow us on</span>
+                    <SocialIcons />
                   </div>
                 )}
 
