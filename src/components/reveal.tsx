@@ -32,7 +32,9 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
+      // threshold 0: reveal as soon as the top edge comes into view. A ratio such as 0.15 can never be reached by a block that is taller than
+      // about six screens (a long checklist on a phone), so that block would stay invisible, a blank white gap.
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
